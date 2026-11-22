@@ -1,0 +1,247 @@
+{
+  "title": "Pre-registration of the one-time test evaluation (decision log 28-29)",
+  "written_on": "2026-11-22",
+  "status": "Written before the test split was opened. Nothing in this file may change after it is opened.",
+  "test_access": {
+    "loader": "src/modelling.py: load_test_split(acknowledge)",
+    "acknowledgement": "final evaluation, logistic regression, run once",
+    "access_log": "results/test/access_log.txt",
+    "expected_test_rows": 66015,
+    "checks_before_scoring": [
+      "SHA-256 of models/logreg.joblib and models/baseline.joblib equal models/manifest.json and this file",
+      "SHA-256 of this file equals the value in decision log entry 29",
+      "test has 66,015 rows",
+      "no duplicate_group in test also appears in training or validation"
+    ],
+    "notebook": "notebooks/07_test_evaluation.ipynb, run top to bottom once"
+  },
+  "models": [
+    {
+      "name": "Logistic regression",
+      "file": "models/logreg.joblib",
+      "sha256": "473f9c2c7bc9a6b038cddbdc1bfd33c681084ffbde4e2db4954be7f36ccf79e9",
+      "threshold": 0.2154710363672758,
+      "threshold_rounded": 0.2155,
+      "role": "selected model (decision log 21, 28)"
+    },
+    {
+      "name": "Baseline (predict no)",
+      "file": "models/baseline.joblib",
+      "sha256": "41aa7fcfd18860d6016abfc154603c9fa1327f01c47d3fdf808dfab4e1dcf0f6",
+      "threshold": 0.5,
+      "role": "reference only"
+    }
+  ],
+  "not_evaluated_on_test": [
+    "Random forest",
+    "Gradient boosting"
+  ],
+  "not_allowed": "No refit, re-tuning or threshold change. No new features, models, thresholds, subgroups or stories chosen from test results.",
+  "predictions_table": {
+    "file": "results/test/test_predictions.csv",
+    "columns": [
+      "row_id",
+      "y_true",
+      "lr_score",
+      "lr_flag",
+      "baseline_flag"
+    ],
+    "note": "Written once; every later metric reads the scores and flags from this table. Grouping columns are joined from the test split by row_id."
+  },
+  "bootstrap": {
+    "resamples": 2000,
+    "unit": "duplicate_group (whole groups resampled with replacement)",
+    "seed": 42,
+    "interval": "95% percentile (2.5th and 97.5th)",
+    "note": "One resample stream per split; the same resamples are used for every metric, subgroup and story on that split, so differences (LR - baseline AP) are paired."
+  },
+  "overall_metrics": {
+    "threshold_free": [
+      "average_precision",
+      "roc_auc",
+      "brier_score"
+    ],
+    "at_frozen_threshold": [
+      "accuracy",
+      "precision",
+      "recall (sensitivity)",
+      "specificity",
+      "f1",
+      "flag_rate"
+    ],
+    "confusion_matrix": [
+      "tp",
+      "fp",
+      "fn",
+      "tn"
+    ],
+    "difference": "average_precision(LR) - average_precision(baseline), with its paired bootstrap CI",
+    "models": [
+      "Logistic regression",
+      "Baseline (predict no)"
+    ]
+  },
+  "curves": {
+    "roc": true,
+    "precision_recall": true,
+    "calibration": "10 quantile bins of the LR score: mean predicted vs observed rate; test and validation"
+  },
+  "subgroups": {
+    "model": "Logistic regression (the baseline flags nobody, so its subgroup recall is 0 by construction)",
+    "groupings": {
+      "Sex": [
+        "Female",
+        "Male"
+      ],
+      "age_band": {
+        "definition": "AgeCategory grouped as in notebook 06: 18-39, 40-64, 65+; missing age reported as its own group '(missing)'"
+      },
+      "RaceEthnicityCategory": {
+        "definition": "each recorded category; missing reported as its own group '(missing)'"
+      }
+    },
+    "metrics": [
+      "n",
+      "positives",
+      "prevalence",
+      "flag_rate",
+      "recall",
+      "precision",
+      "false_positive_rate",
+      "f1",
+      "average_precision"
+    ],
+    "intervals": "bootstrap as above, for every metric except n and positives",
+    "small_group_rule": "a group with fewer than 30 positives is reported but marked 'too few cases'"
+  },
+  "leading_predictors": {
+    "method": "permutation importance of the LR pipeline, settings copied from notebooks/04_modelling.ipynb section 10",
+    "sample": "train_test_split(X_test, y_test, train_size=10_000, stratify=y_test, random_state=42)",
+    "scoring": "average_precision",
+    "n_repeats": 5,
+    "random_state": 42,
+    "n_jobs": 1,
+    "features_ranked": "the 34 model features (HeightInMeters and WeightInKilograms are not ranked, as in notebook 04)",
+    "validation_ranking": "results/modelling/predictor_importance.csv, model = Logistic regression (seed 42)",
+    "validation_top5": [
+      "AgeCategory",
+      "GeneralHealth",
+      "Sex",
+      "HadStroke",
+      "HadKidneyDisease"
+    ],
+    "comparison": [
+      "Spearman rank correlation of test vs validation ranks across all 34 features",
+      "overlap of the test and validation top 5",
+      "each validation top-5 feature's rank on both splits"
+    ],
+    "replicates_if": "at least 4 of the validation top 5 are in the test top 5"
+  },
+  "stories": {
+    "age_bands": "18-39 and 65+ as in notebook 06; rows with missing age dropped",
+    "list": [
+      {
+        "story": "Stroke",
+        "definition": "HadStroke == Yes vs No",
+        "strata": [
+          "smoking",
+          "sex",
+          "diabetes"
+        ]
+      },
+      {
+        "story": "Kidney disease",
+        "definition": "HadKidneyDisease == Yes vs No",
+        "strata": [
+          "smoking",
+          "sex",
+          "diabetes"
+        ]
+      },
+      {
+        "story": "Sleeps 4 hours or less",
+        "definition": "SleepHours <= 4 vs more than 4",
+        "strata": [
+          "smoking",
+          "sex",
+          "diabetes"
+        ]
+      },
+      {
+        "story": "Smokes every day",
+        "definition": "SmokerStatus == 'Current smoker - now smokes every day' vs every other answer",
+        "strata": [
+          "general health",
+          "sex",
+          "diabetes"
+        ]
+      },
+      {
+        "story": "Poor general health",
+        "definition": "GeneralHealth == Poor vs every other answer",
+        "strata": [
+          "smoking",
+          "sex",
+          "diabetes"
+        ],
+        "note": "never deep-dived before; these checks are its first adjusted analysis"
+      },
+      {
+        "story": "All teeth removed",
+        "definition": "RemovedTeeth == All vs every other answer",
+        "strata": [
+          "smoking",
+          "sex",
+          "diabetes"
+        ]
+      }
+    ],
+    "missing_answers": "a row with a missing factor answer is left out of that story; a row with a missing stratum answer is left out of that stratum only",
+    "strata_definitions": {
+      "smoking": "current smoker (every day or some days) vs former or never",
+      "general health": "Excellent / Very good / Good vs Fair / Poor",
+      "sex": "women vs men",
+      "diabetes": "HadDiabetes == Yes vs every other answer"
+    },
+    "per_story": [
+      "18-39: rate with and without the factor, Wilson 95% interval for each rate",
+      "18-39 prevalence ratio with a bootstrap CI (as above)",
+      "Mantel-Haenszel adjusted prevalence ratio per stratum variable, Greenland-Robins 95% CI (notebook 06)",
+      "retained = adjusted / crude ratio; notebook 06 labels: holds after adjustment (retained >= 0.67 and CI low > 1), weakened after adjusting for X (retained < 0.67, CI low > 1), inconclusive after adjusting for X (CI low <= 1)",
+      "65+ prevalence ratio with a bootstrap CI"
+    ],
+    "judgeable_rule": "at least 10 heart-disease cases and 50 people with the factor at 18-39 (notebook 06)",
+    "replicates_on_test_if": [
+      "the 18-39 prevalence ratio CI lower bound is > 1",
+      "every adjusted ratio's CI lower bound is > 1",
+      "the 18-39 prevalence ratio is above the 65+ prevalence ratio (point estimates)"
+    ],
+    "verdicts": [
+      "replicates on test",
+      "does not replicate",
+      "too few cases on test (judgeable rule not met)"
+    ]
+  },
+  "validation_comparison": "the same overall metrics, subgroup metrics and calibration computed on the validation split with the same saved models and the same bootstrap settings, shown side by side; the CV range comes from results/modelling/cv_training_summary.csv",
+  "outputs": {
+    "results/test/": [
+      "test_predictions.csv",
+      "test_metrics.csv",
+      "test_confusion.csv",
+      "test_subgroups.csv",
+      "test_calibration.csv",
+      "test_importance.csv",
+      "test_stories.csv",
+      "access_log.txt"
+    ],
+    "results/figures/": [
+      "t01_confusion.png",
+      "t02_roc_pr_test_vs_validation.png",
+      "t03_calibration_test.png",
+      "t04_subgroups.png",
+      "t05_importance_test_vs_validation.png",
+      "t06_stories_test.png"
+    ]
+  },
+  "report_rule": "Every pre-registered result is reported, including weak or failed ones."
+}

@@ -225,3 +225,47 @@ All entries in this section were recorded before the test split was opened.
     is untouched. Holm correction over the 5 Model B age-interaction tests (training):
     largest adjusted p = 5.6e-21, so no conclusion changes. age_interactions.csv,
     age_band_profiles.csv and sex_under40.csv are byte-identical.
+
+## Test evaluation plan (Member 3, 22 Nov 2026)
+
+28. Instructor guidance (22 Nov 2026, recorded before the test split was opened).
+    Following instructor guidance (22 Nov 2026), the test split is used once, for the
+    selected model (logistic regression) and the predict-no baseline only. Gradient
+    boosting and random forest are compared on cross-validation and validation only and
+    are not evaluated on test. This replaces the part of entry 21 that kept all three
+    models in the test comparison.
+
+29. Pre-registration of the test evaluation (22 Nov 2026, recorded before the test split was opened).
+    The plan is fixed in results/test/preregistration.json and implemented by
+    notebooks/07_test_evaluation.ipynb, which reads its settings from that file.
+    - Models: models/logreg.joblib (threshold 0.2155; SHA-256 473f9c2c7bc9...) and
+      models/baseline.joblib (threshold 0.5; SHA-256 41aa7fcfd188...), as saved; both hashes
+      are checked against models/manifest.json before scoring. No refit, re-tuning or
+      threshold change.
+    - Access: only through load_test_split(acknowledge) in src/modelling.py, which logs every
+      call to results/test/access_log.txt. Before scoring: 66,015 rows, and no duplicate_group
+      shared with training or validation.
+    - Overall: AP, ROC-AUC, Brier score; accuracy, precision, recall, specificity, F1 and flag
+      rate at the frozen threshold; the confusion matrix; the LR - baseline AP difference.
+      95% CIs from 2,000 bootstrap resamples by duplicate_group (seed 42).
+    - Curves: ROC, precision-recall, calibration (10 quantile bins).
+    - Subgroups (logistic regression): Sex; age band 18-39 / 40-64 / 65+ (missing age as its
+      own group); RaceEthnicityCategory (missing as its own group). n, positives, prevalence,
+      flag rate, recall, precision, false-positive rate, F1, AP with bootstrap CIs; fewer than
+      30 positives = reported but marked "too few cases".
+    - Leading predictors: permutation importance with notebook 04's settings (stratified
+      10,000-row sample, seed 42, AP scoring, 5 repeats); compared with the validation
+      ranking by Spearman correlation over 34 features, top-5 overlap and each top-5 rank.
+      Replicates if at least 4 of AgeCategory, GeneralHealth, Sex, HadStroke,
+      HadKidneyDisease are in the test top 5.
+    - Stories (locked): stroke, kidney disease, sleeps 4 hours or less, smokes every day,
+      poor general health (first adjusted check), all teeth removed; notebook 06 definitions,
+      strata, 67% retained rule and 10-case / 50-person judgeable rule. A story replicates
+      on test if its 18-39 prevalence ratio CI lower bound is > 1, every adjusted ratio's CI
+      lower bound is > 1, and the 18-39 ratio is above the 65+ ratio; otherwise "does not
+      replicate", or "too few cases on test".
+    - Validation comparison: the same overall and subgroup metrics on validation.
+    The notebook's code was checked by a dry run with the validation split standing in for
+    test (no call to load_test_split); it reproduced the saved validation metrics, the
+    validation importance ranking and the validation story ratios exactly.
+    preregistration.json SHA-256: ea9faf4fc49f57c4a4f9183aa25e5578f341291b4ec8d1c1975193953feaefef

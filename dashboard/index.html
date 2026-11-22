@@ -348,7 +348,7 @@ footer{color:var(--muted);font-size:12.5px;padding:0 0 28px}
     <h3>How the primary model was chosen</h3>
     <p class="note" id="selText"></p>
     <p class="note">The odds ratios on the Leading predictors tab come from a separate interpretation model, not from the primary model's coefficients.</p>
-    <p class="src">docs/decision_log.md, entries 21–23 · results/modelling/validation_metrics_three_models.csv</p>
+    <p class="src">docs/decision_log.md, entries 21–23 and 28 · results/modelling/validation_metrics_three_models.csv</p>
   </div>
   <div class="panel">
     <h3>Spread across 5 training folds</h3>
@@ -363,7 +363,7 @@ footer{color:var(--muted);font-size:12.5px;padding:0 0 28px}
   </div>
   <div class="panel">
     <h3>Final test results <span class="pill todo">To be added</span></h3>
-    <p class="note">The test split is opened once, after all choices are frozen: average precision with a paired bootstrap interval for the difference between models, confusion matrices, and errors by age band and sex.</p>
+    <p class="note">The test split is opened once, for logistic regression and the predict-no baseline only: overall metrics with bootstrap intervals, the confusion matrix, errors by sex, age band and race, and checks of the leading predictors and the locked young-adult stories. The plan was fixed before opening, in <code>results/test/preregistration.json</code>. Gradient boosting and random forest are not evaluated on test.</p>
   </div>
   <div class="card">
     <h3>After deployment</h3>
@@ -692,7 +692,7 @@ table("modelTable", ["Model","AP","ROC-AUC","Threshold","Precision","Recall","F1
   DATA.models.map(m=>[m[0]+(m[10]?" (primary)":""),m[1].toFixed(3),m[2].toFixed(3),m[3],m[4].toFixed(3),m[5].toFixed(3),m[6].toFixed(3),fmt(m[7]),fmt(m[8]),m[9].toFixed(1)+"%"]),
   DATA.models.findIndex(m=>m[10]));
 { const s = DATA.selection;
-  $("selText").textContent = `Gradient boosting achieved the highest validation average precision (AP ${s.gbAP.toFixed(3)} against ${s.lrAP.toFixed(3)} for logistic regression). Logistic regression is kept as the primary model for its interpretability and similar observed performance. All three models and the baseline stay in the final test comparison, where a paired bootstrap compares them. This choice was recorded before the test split was opened.`; }
+  $("selText").textContent = `Gradient boosting achieved the highest validation average precision (AP ${s.gbAP.toFixed(3)} against ${s.lrAP.toFixed(3)} for logistic regression). Logistic regression is kept as the primary model for its interpretability and similar observed performance. This choice was recorded before the test split was opened. Following instructor guidance, the test split is used once, for logistic regression and the predict-no baseline only; gradient boosting and random forest are compared on cross-validation and validation only.`; }
 { const vary = DATA.cv.filter(r=>r[5]>r[4]), lo = Math.min(...vary.map(r=>r[4])), hi = Math.max(...vary.map(r=>r[5])), x = v => (v-lo)/(hi-lo)*100;
   table("cvTable", ["Model","AP mean ± SD (5 folds)","Fold range","","Validation AP"],
     DATA.cv.map(([m,mean,sd,_,min,max,val])=>[m, mean.toFixed(3)+" ± "+sd.toFixed(3), min.toFixed(3)+"–"+max.toFixed(3),

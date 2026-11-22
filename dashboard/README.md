@@ -31,7 +31,7 @@ Where each part of `DATA` comes from:
 | `stories` (odds ratios) | `results/stories/age_interactions.csv`, Model B, `odds_ratio` for 18-39 and 65+ (training and validation) |
 | `stories` (deep-dive pill and line) | `results/stories/deep_dives.csv`: training `verdict` per story, quoted as is ("holds after adjustment", "weakened after adjusting for X"); the line quotes the `adjusted` rows (Mantel–Haenszel prevalence ratio per splitting variable vs the crude 18–39 ratio). Holds after adjustment = every adjusted ratio keeps at least 67% of the crude one; weakened = below 67% but still above 1; inconclusive = an adjusted interval includes 1. "Also observed in validation" = `validation_agrees` is yes (the validation CIs stay above 1 and contain the training value) |
 | `stories` (Recommended), `candidates` | `results/stories/story_log.csv` (`risk_ratio`, `risk_ratio_valid`, `pct_points`, `verdict`); the recommended shortlist is listed in section 11.1 of `notebooks/06_age_interactions.ipynb` |
-| `selection` (Models tab) | `results/modelling/validation_metrics_three_models.csv`, `average_precision` for gradient boosting and logistic regression; the statement is decision log entry 21 |
+| `selection` (Models tab) | `results/modelling/validation_metrics_three_models.csv`, `average_precision` for gradient boosting and logistic regression; the statement is decision log entry 21 as amended by entry 28 (the test split is used for logistic regression and the baseline only; gradient boosting and random forest stay on cross-validation and validation) |
 | `cv` (Models tab) | `results/modelling/cv_training_summary.csv`, rows with `metric` = average_precision: `mean`, `sd`, `n_folds`, `min`, `max`; the last value is the validation AP from `validation_metrics_three_models.csv` |
 | `deploy` (Models tab, "After deployment") | `docs/monitoring_plan.md`, summarised in 4 bullets |
 
@@ -41,7 +41,7 @@ Where each part of `DATA` comes from:
 
 ## Placeholders still to fill
 
-- **Final test results** (Models tab): test-split metrics, once all choices are frozen.
+- **Final test results** (Models tab): logistic regression vs the predict-no baseline on the test split, filled from `results/test/` after the one-time run of `notebooks/07_test_evaluation.ipynb` (plan: `results/test/preregistration.json`, decision log 28–29). Gradient boosting and random forest are not evaluated on test.
 
 ## Note
 

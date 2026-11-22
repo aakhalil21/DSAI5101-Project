@@ -47,6 +47,30 @@ def load_split(name: str) -> pd.DataFrame:
     return pd.read_csv(OBSERVED_DIR / f"{name}.csv")
 
 
+TEST_ACKNOWLEDGEMENT = "final evaluation, logistic regression, run once"
+TEST_ACCESS_LOG = ROOT / "results/test/access_log.txt"
+
+
+def load_test_split(acknowledge: str, log_path: Path | None = None) -> pd.DataFrame:
+    """The only way to read the test split (decision log 28-29).
+
+    Every call, refused or not, appends a line with a UTC timestamp to
+    ``results/test/access_log.txt``. The file is read only if ``acknowledge`` is exactly
+    ``TEST_ACKNOWLEDGEMENT``; a refused call never opens it.
+    """
+    from datetime import datetime, timezone
+    log_path = TEST_ACCESS_LOG if log_path is None else Path(log_path)
+    log_path.parent.mkdir(parents=True, exist_ok=True)
+    allowed = acknowledge == TEST_ACKNOWLEDGEMENT
+    stamp = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+    with open(log_path, "a", encoding="utf-8") as log:
+        log.write(f"{stamp} UTC | load_test_split | {'read' if allowed else 'REFUSED: wrong acknowledgement'}\n")
+    if not allowed:
+        raise PermissionError("The test split is read once, for the final evaluation only. "
+                              f"Pass acknowledge={TEST_ACKNOWLEDGEMENT!r}.")
+    return pd.read_csv(OBSERVED_DIR / "test.csv")
+
+
 def cv_splitter(n_splits: int = 5) -> StratifiedGroupKFold:
     """Group-aware, stratified K-fold used for the cross-validated spread (training split only).
 
