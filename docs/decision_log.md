@@ -150,3 +150,78 @@ Status of each item in "Remaining work" above after the EDA (the original list i
     The definitional pair Sex x HadDiabetes (pregnancy-only level) is kept but left out of top lists.
     Top 5 per predictor ranked on training, 95% CI from 200 bootstrap resamples by duplicate group.
     Confirmed on validation if |valid - train| <= 0.02 or valid is inside the training CI. Evidence: results/q2/q2_associations.csv
+
+## Final checks before the test evaluation (Member 3, 22 Nov 2026)
+
+All entries in this section were recorded before the test split was opened.
+
+21. Primary model (22 Nov 2026, recorded before the test split was opened).
+    Gradient boosting achieved the highest validation average precision (AP 0.364 vs
+    0.361 for logistic regression). Logistic regression is retained as the primary model
+    for its interpretability and similar observed performance; all three models (and the
+    baseline) remain in the final test comparison. This departs from entry 13 (select by
+    validation AP alone) and is recorded here, before testing.
+    The AP difference is not described as negligible or not significant: variation across
+    random-forest seeds (entry 14) does not measure uncertainty in the difference between
+    two models. The proper comparison is the paired bootstrap planned for the test notebook.
+    Evidence: results/modelling/validation_metrics_three_models.csv
+
+22. Odds ratios (22 Nov 2026, recorded before the test split was opened).
+    The odds ratios in results/modelling/odds_ratios.csv come from a separate unpenalised
+    statsmodels logistic regression with reference categories, fitted on the training split
+    for interpretation (entry 17). They are not the coefficients of the selected predictive
+    pipeline (penalised, C = 0.1, standardised numeric inputs, one-hot encoding with every
+    level kept). Wording that blurred this was fixed in notebooks/04_modelling.ipynb
+    (sections 14 and 16), dashboard/index.html (Leading predictors and Models tabs) and
+    dashboard/README.md.
+
+23. Gradient-boosting early stopping (22 Nov 2026, recorded before the test split was opened).
+    HistGradientBoosting's early stopping uses an internal random 10% holdout of the
+    training rows, taken after preprocessing. It does not keep duplicate_group together,
+    so near-identical rows can sit on both sides and make early stopping slightly
+    optimistic. The external validation and test splits are group-aware and unaffected,
+    and gradient boosting is not the primary model. Documented as a limitation only; the
+    model is unchanged.
+
+24. Cross-validated spread (22 Nov 2026, recorded before the test split was opened).
+    5-fold StratifiedGroupKFold (shuffle=True, random_state=42, groups = duplicate_group) on the
+    training split only, with a fresh pipeline per fold and each model's frozen settings and
+    frozen validation threshold. AP mean +/- SD (fold range): logistic regression 0.367 +/- 0.009
+    (0.354-0.378), random forest 0.360 +/- 0.008 (0.348-0.367), gradient boosting
+    0.370 +/- 0.009 (0.359-0.379), baseline 0.090. Each validation AP (0.361, 0.358, 0.364)
+    lies inside its model's fold range.
+    The cross-validation was added to report spread only (Lecture 11, habit 6). Nothing was
+    re-selected or re-tuned from it: every fold uses the frozen settings and the frozen
+    validation thresholds. Evidence: results/modelling/cv_training.csv,
+    results/modelling/cv_training_summary.csv, results/figures/m04_cv_spread.png
+
+25. Methods considered and not used (22 Nov 2026, recorded before the test split was opened).
+    PCA: most features are one-hot categories, and Q1 needs answers a reader can name;
+    principal components blend all columns, so interpretability would be lost.
+    Clustering: Q1 and Q2 are labelled questions (heart disease is known for every row
+    used), so there is no unsupervised task.
+
+26. Q2 ranking within one measure (22 Nov 2026, recorded before the test split was opened).
+    Entry 20's top-5 list sorted Cramér's V and eta together. They are different measures,
+    so the selection now ranks within one measure only: per leading predictor, the top 5
+    categorical links by V, and all 4 numeric candidates (BMI, PhysicalHealthDays,
+    MentalHealthDays, SleepHours) by eta. The scores themselves and the validation rule
+    are unchanged; all 45 reported links meet it. Left the old top 5: GeneralHealth x
+    PhysicalHealthDays and x MentalHealthDays, HadStroke x PhysicalHealthDays,
+    HadKidneyDisease x PhysicalHealthDays (all eta; now in the numeric lists). Entered:
+    GeneralHealth x PhysicalActivities and x DifficultyConcentrating, HadStroke x
+    DifficultyErrands, HadKidneyDisease x HadArthritis. q2_associations.csv gains
+    measure_group, rank_within_measure and top5_categorical (which replaces top5);
+    q2_link_profiles.csv was regenerated for the 45 links. Where intervals overlap, the
+    order is reported as uncertain.
+
+27. Age-interaction wording (22 Nov 2026, recorded before the test split was opened).
+    No calculation changed. Ratios of rates are called prevalence ratios (cross-sectional
+    data); the risk_ratio column names are kept. Deep-dive labels: "holds after
+    adjustment", "weakened after adjusting for X", "inconclusive after adjusting for X
+    (adjusted interval includes 1)", and "also observed in validation" instead of
+    "confirmed". The story checks are exploratory: candidates were searched for among many
+    factors and validation was used both to filter and to check them; only the test split
+    is untouched. Holm correction over the 5 Model B age-interaction tests (training):
+    largest adjusted p = 5.6e-21, so no conclusion changes. age_interactions.csv,
+    age_band_profiles.csv and sex_under40.csv are byte-identical.

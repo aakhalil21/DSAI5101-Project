@@ -89,14 +89,19 @@ h3{font-size:14px;margin:0;font-weight:600}
 .bars{display:flex;flex-direction:column;gap:9px}
 .bar{display:grid;grid-template-columns:150px 1fr 70px;gap:10px;align-items:center;font-size:13px}
 .track{height:16px;background:var(--raised);border-radius:4px;overflow:hidden;display:block}
-.fill{display:block;height:100%;width:0;background:var(--pulse);border-radius:4px;transition:width .9s var(--ease),background .3s}
+.fill{display:block;height:100%;width:0;max-width:100%;background:var(--pulse);border-radius:4px;transition:width .9s var(--ease),background .3s}
 .fill.c{background:var(--cool)} .fill.d{background:var(--dim)}
 .bar .v{text-align:right;font-variant-numeric:tabular-nums}
 .legend{display:flex;gap:16px;font-size:12.5px;color:var(--muted);flex-wrap:wrap}
 .legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px;vertical-align:-1px}
 .pair{display:flex;flex-direction:column;gap:5px}
 .pairh{font-size:13px;font-weight:600}
-#q2Bars .bar{grid-template-columns:minmax(150px,230px) 1fr 60px}
+#q2Bars .bar,#q2Num .bar{grid-template-columns:minmax(150px,230px) 1fr 60px}
+.cvrange{position:relative;display:inline-block;width:120px;height:10px;vertical-align:middle;background:var(--raised);border-radius:4px}
+.cvrange i{position:absolute;top:0;bottom:0;border-radius:4px;background:var(--cool)}
+.cvrange b{position:absolute;top:-3px;width:2px;height:16px;background:var(--ink)}
+ul.tight{margin:0;padding-left:18px;font-size:13.5px}
+ul.tight li{margin:2px 0}
 .stack{display:flex;height:26px;border-radius:6px;overflow:hidden;background:var(--raised)}
 .stack span{display:block;height:100%;transition:width .9s var(--ease)}
 /* lollipops (log scale from 1x) */
@@ -131,7 +136,7 @@ svg .orrow:hover circle{r:8}
 svg .orrow:hover .lab{font-weight:600}
 svg .orline{transition:all .9s var(--ease)}
 footer{color:var(--muted);font-size:12.5px;padding:0 0 28px}
-@media (max-width:480px){.bar{grid-template-columns:100px 1fr 58px}h2{font-size:22px}.big{font-size:36px}}
+@media (max-width:480px){.bar,#q2Bars .bar,#q2Num .bar{grid-template-columns:100px 1fr 58px}.cvrange{width:70px}h2{font-size:22px}.big{font-size:36px}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -202,6 +207,7 @@ footer{color:var(--muted);font-size:12.5px;padding:0 0 28px}
       <div class="chips" id="orChips" role="group" aria-label="Predictor group"></div>
       <div id="orPlot"></div>
       <p class="note" id="orText"></p>
+      <p class="note">These odds ratios come from a separate, unpenalised logistic regression fitted for interpretation (reference categories, natural units). They are not the coefficients of the selected predictive model, which is penalised and uses standardised inputs.</p>
       <p class="src">results/modelling/odds_ratios.csv · training split · log scale · references: age 18–24, excellent health, female, no stroke, no kidney disease</p>
     </div>
   </div>
@@ -214,10 +220,13 @@ footer{color:var(--muted);font-size:12.5px;padding:0 0 28px}
   <div class="grid2">
     <div class="panel">
       <h3>Strongest links (training split)</h3>
-      <p class="note">Bias-corrected Cram&eacute;r's V for two categories, eta for a category and a number. 0 = no link, 1 = perfect link. Candidates are the same 34 questions the models use.</p>
+      <p class="note">Two different measures, shown separately and never ranked against each other. Both run from 0 (no link) to 1, but their values are not interchangeable. Candidates are the same 34 questions the models use.</p>
+      <h3>Survey answers (categories): Cram&eacute;r's V, top 5</h3>
       <div class="bars" id="q2Bars"></div>
-      <p class="note"><span class="pill ok">Confirmed</span> All 25 top links hold on the validation split.</p>
-      <p class="src">results/q2/q2_associations.csv &middot; 95% intervals by bootstrap are within &plusmn;0.008 of each score</p>
+      <h3>Numbers (days, hours, BMI): eta, all 4</h3>
+      <div class="bars" id="q2Num"></div>
+      <p class="note"><span class="pill ok">Also observed in validation</span> <span id="q2Conf"></span> Where two links' intervals overlap, their order is uncertain.</p>
+      <p class="src" id="q2Src"></p>
     </div>
     <div class="panel">
       <h3 id="q2ProfH">What the links look like</h3>
@@ -236,6 +245,7 @@ footer{color:var(--muted);font-size:12.5px;padding:0 0 28px}
 <section class="view" id="v-young-adults">
   <h2>Under 40, a few factors stand out sharply</h2>
   <p class="lede">Heart disease is rare at ages 18–39 (1.18%), so a linked factor shows up as a large relative difference. Pick a factor and an age band.</p>
+  <p class="note"><span class="pill na">Exploratory</span> These factors were found by searching many answers, and the validation split was used both to pick and to check them; only the test split is untouched. Ratios compare who reports heart disease now (prevalence ratios), not future risk.</p>
   <div class="panel">
     <div class="chips" id="facChips" role="group" aria-label="Factor"></div>
     <div class="row">
@@ -274,13 +284,13 @@ footer{color:var(--muted);font-size:12.5px;padding:0 0 28px}
   <div class="panel">
     <h3>All factors, ages 18–39</h3>
     <div class="tablewrap wrapname"><table id="yaTable"></table></div>
-    <p class="src">results/stories/age_band_profiles.csv · the 12 factors with the highest training risk ratio at 18–39 (at least 30 cases). Risk ratio = rate with the factor ÷ rate of others (the comparison group is in brackets where it is not "everyone else"). Points = difference in percentage points.</p>
+    <p class="src">results/stories/age_band_profiles.csv · the 12 factors with the highest training prevalence ratio at 18–39 (at least 30 cases). Prevalence ratio = rate with the factor ÷ rate of others (the comparison group is in brackets where it is not "everyone else"). Points = difference in percentage points.</p>
   </div>
   <div class="panel">
     <h3>Women and men under 40</h3>
     <div class="duo" id="sexOverall"></div>
     <p class="note" id="sexText"></p>
-    <h3>Where the factor's risk ratio differs most between women and men</h3>
+    <h3>Where the factor's prevalence ratio differs most between women and men</h3>
     <div class="tablewrap wrapname"><table id="sexTable"></table></div>
     <p class="src">results/stories/sex_under40.csv · ages 18–39, training split unless stated; factors with at least 10 cases in each sex. 95% Wilson intervals.</p>
   </div>
@@ -288,28 +298,29 @@ footer{color:var(--muted);font-size:12.5px;padding:0 0 28px}
 
 <section class="view" id="v-stories">
   <h2>Five warning signs that are relatively stronger in young adults</h2>
-  <p class="lede">Each story was found on the training split and confirmed on the validation split, after adjusting for sex, general health, diabetes and smoking.</p>
+  <p class="lede">Each story was found on the training split, after adjusting for sex, general health, diabetes and smoking, and is also observed in validation.</p>
+  <p class="note"><span class="pill na">Exploratory</span> The stories were found by searching among many factors, and the validation split was used both to filter candidates and to check the stories, so this is not independent confirmation. Only the test split is untouched.</p>
   <div class="row">
     <span class="seg" id="splitSeg" role="group" aria-label="Data split">
       <button type="button" data-p="t" aria-pressed="true">Training</button><button type="button" data-p="v" aria-pressed="false">Validation</button>
     </span>
-    <span class="note">Switch to check that each story holds on data the models never saw.</span>
+    <span class="note">Switch to see the same odds ratios on the validation split.</span>
   </div>
   <div class="cards" id="cards"></div>
   <div class="panel">
     <h3>Other candidate stories</h3>
-    <p class="note">Other factors linked with heart disease at ages 18–39 on both splits (training risk ratio at least 2, validation at least 1.5, at least 30 cases). None has had a deep-dive check yet.</p>
+    <p class="note">Other factors linked with heart disease at ages 18–39 on both splits (training prevalence ratio at least 2, validation at least 1.5, at least 30 cases). None has had a deep-dive check yet.</p>
     <div class="tablewrap wrapname"><table id="candTable"></table></div>
     <p class="src">results/stories/story_log.csv · "Recommended" marks the suggested shortlist; the team makes the final choice.</p>
   </div>
   <div class="panel">
     <h3>Read these with care</h3>
-    <p class="note">The difference is on the relative scale. In percentage points the gap in older adults is as large or larger: a stroke adds 22.7 points at ages 18–39 and 24.4 points at 65 and over. The survey cannot show which came first.</p>
+    <p class="note">The difference is on the relative scale. In percentage points the gap in older adults is as large or larger: people with a stroke report heart disease 22.7 points more often than others at ages 18–39, and 24.4 points more often at 65 and over. The survey cannot show which came first. This is exploratory work: the five age-interaction tests stay far below 0.05 after a Holm correction, but the stories were picked by searching.</p>
   </div>
 </section>
 
 <section class="view" id="v-models">
-  <h2>Three models perform alike; logistic regression is selected</h2>
+  <h2>Gradient boosting scores highest; logistic regression stays the primary model</h2>
   <p class="lede">Pick a metric. On accuracy the do-nothing baseline wins, which is why models are compared on average precision, precision, recall and F1.</p>
   <div class="grid2">
     <div class="panel">
@@ -334,13 +345,30 @@ footer{color:var(--muted);font-size:12.5px;padding:0 0 28px}
     </div>
   </div>
   <div class="panel">
+    <h3>How the primary model was chosen</h3>
+    <p class="note" id="selText"></p>
+    <p class="note">The odds ratios on the Leading predictors tab come from a separate interpretation model, not from the primary model's coefficients.</p>
+    <p class="src">docs/decision_log.md, entries 21–23 · results/modelling/validation_metrics_three_models.csv</p>
+  </div>
+  <div class="panel">
+    <h3>Spread across 5 training folds</h3>
+    <p class="note">Each model refitted 5 times with its frozen settings on group-aware folds of the training split, scored at its frozen threshold. Nothing was re-selected or re-tuned from this.</p>
+    <div class="tablewrap"><table id="cvTable"></table></div>
+    <p class="src">results/modelling/cv_training_summary.csv · bar = fold range, line = mean</p>
+  </div>
+  <div class="panel">
     <h3>Full validation results</h3>
     <div class="tablewrap"><table id="modelTable"></table></div>
     <p class="src">results/modelling/validation_metrics_three_models.csv</p>
   </div>
   <div class="panel">
     <h3>Final test results <span class="pill todo">To be added</span></h3>
-    <p class="note">The test split is opened once, after all choices are frozen: average precision with a bootstrap interval, confusion matrices, and errors by age band and sex.</p>
+    <p class="note">The test split is opened once, after all choices are frozen: average precision with a paired bootstrap interval for the difference between models, confusion matrices, and errors by age band and sex.</p>
+  </div>
+  <div class="card">
+    <h3>After deployment</h3>
+    <ul class="tight" id="deployList"></ul>
+    <p class="src" style="margin-top:4px">docs/monitoring_plan.md</p>
   </div>
 </section>
 
@@ -376,31 +404,38 @@ const DATA = {
     "Sex and conditions": {note:"Men have about twice the odds of women. A stroke has 2.7 times the odds of no stroke.",
       rows:[["Male",2.12],["Had a stroke",2.71],["Kidney disease",1.73]]}
   },
-  // Q2: per predictor -> top links [answer, measure, score, healthcare-use flag], profiles [item, value A, value B], group labels, summary
+  // Q2: per predictor -> cat: top 5 categorical links [answer, Cramér's V]; num: numeric links [answer, eta] (never ranked together);
+  // profiles [item, value A, value B], group labels, summary
+  q2Meta: {confirmed:45, reported:45, reportedCat:25, reportedNum:20, maxHalfWidth:0.008},
   q2: {
     "AgeCategory": {groups:["Ages 18–39","Ages 65+"],
-      links:[["Arthritis","V",0.400,0],["HIV test (ever)","V",0.310,0],["Flu vaccine (past year)","V",0.294,0],["Skin cancer","V",0.259,0],["Difficulty walking","V",0.258,0]],
+      cat:[["Arthritis",0.400],["HIV test (ever)",0.310],["Flu vaccine (past year)",0.294],["Skin cancer",0.259],["Difficulty walking",0.258]],
+      num:[["Bad mental-health days",0.184],["BMI",0.172],["Sleep hours",0.153],["Bad physical-health days",0.109]],
       profile:[["Arthritis",7.6,54.2],["Difficulty walking",3.7,25.4],["Skin cancer",0.7,16.3],["Flu vaccine in the past year",35.1,69.9],["Ever had an HIV test",42.1,18.1]],
       text:"The answers that differ most between age groups are arthritis, testing and vaccination. Arthritis is reported by 7.6% at 18–39, 31.8% at 40–64 and 54.2% at 65 and over. HIV testing is the one answer that is lower at 65 and over."},
     "GeneralHealth": {groups:["Excellent health","Poor health"],
-      links:[["Bad physical-health days","eta",0.590,0],["Difficulty walking","V",0.453,0],["Difficulty with errands","V",0.366,0],["Difficulty dressing or bathing","V",0.338,0],["Bad mental-health days","eta",0.298,0]],
-      profile:[["Difficulty walking",2.6,69.7],["Difficulty with errands",1.6,44.8],["Difficulty dressing or bathing",0.6,31.0]],
-      text:"Self-rated health goes together most closely with day-to-day function. People in poor health reported a median of 30 bad physical-health days in the past month, against 0 for those in good health or better."},
+      cat:[["Difficulty walking",0.453],["Difficulty with errands",0.366],["Difficulty dressing or bathing",0.338],["Physically active (past month)",0.294],["Difficulty concentrating",0.278]],
+      num:[["Bad physical-health days",0.590],["Bad mental-health days",0.298],["BMI",0.237],["Sleep hours",0.065]],
+      profile:[["Difficulty walking",2.6,69.7],["Difficulty with errands",1.6,44.8],["Difficulty dressing or bathing",0.6,31.0],["Physically active in the past month",88.3,39.7],["Difficulty concentrating",4.3,40.7]],
+      text:"Self-rated health goes together most closely with day-to-day function. People in poor health reported a median of 30 bad physical-health days in the past month, against 0 for those in good health or better; 39.7% of them were physically active in the past month, against 88.3% in excellent health."},
     "Sex": {groups:["Men","Women"],
-      links:[["Depressive disorder","V",0.132,0],["Check-up in the past year","V",0.108,0],["Tetanus shot in the past 10 years","V",0.108,0],["Drank alcohol in the past 30 days","V",0.103,0],["Arthritis","V",0.100,0]],
+      cat:[["Depressive disorder",0.132],["Check-up in the past year",0.108],["Tetanus shot in the past 10 years",0.108],["Drank alcohol in the past 30 days",0.103],["Arthritis",0.100]],
+      num:[["Bad mental-health days",0.079],["Bad physical-health days",0.043],["Sleep hours",0.018],["BMI",0.011]],
       profile:[["Depressive disorder",14.9,25.6],["Check-up in the past year",76.5,83.7],["Arthritis",29.1,38.6],["Drank alcohol in the past 30 days",58.5,48.2]],
       text:"Differences between men and women are small (all scores 0.13 or less). The largest is depression: 25.6% of women report a depressive disorder, against 14.9% of men."},
     "HadStroke": {groups:["No stroke","Had a stroke"],
-      links:[["General health","V",0.179,0],["Difficulty walking","V",0.174,0],["Age group","V",0.147,0],["Teeth removed","V",0.142,0],["Bad physical-health days","eta",0.137,0]],
-      profile:[["Difficulty walking",14.6,46.0],["Fair or poor health",16.5,45.8],["Aged 65 or older",35.1,63.8],["All teeth removed",5.3,17.0]],
-      text:"Among people who reported a stroke, 46.0% also reported difficulty walking, against 14.6% of people without a stroke. They also reported more bad physical-health days (mean 10.0 against 4.1). General health and difficulty walking are equally strong links."},
+      cat:[["General health",0.179],["Difficulty walking",0.174],["Age group",0.147],["Teeth removed",0.142],["Difficulty with errands",0.130]],
+      num:[["Bad physical-health days",0.137],["Bad mental-health days",0.043],["BMI",0.017],["Sleep hours",0.012]],
+      profile:[["Difficulty walking",14.6,46.0],["Fair or poor health",16.5,45.8],["Aged 65 or older",35.1,63.8],["All teeth removed",5.3,17.0],["Difficulty with errands",6.8,23.9]],
+      text:"Among people who reported a stroke, 46.0% also reported difficulty walking, against 14.6% of people without a stroke. They also reported more bad physical-health days (mean 10.0 against 4.1). General health and difficulty walking are the two strongest categorical links; their order is uncertain."},
     "HadKidneyDisease": {groups:["No kidney disease","Kidney disease"],
-      links:[["General health","V",0.192,0],["Diabetes","V",0.169,0],["Difficulty walking","V",0.161,0],["Age group","V",0.143,0],["Bad physical-health days","eta",0.143,0]],
-      profile:[["Diabetes",12.4,40.2],["Difficulty walking",14.6,42.7],["Fair or poor health",16.3,46.7]],
+      cat:[["General health",0.192],["Diabetes",0.169],["Difficulty walking",0.161],["Age group",0.143],["Arthritis",0.133]],
+      num:[["Bad physical-health days",0.143],["BMI",0.049],["Bad mental-health days",0.038],["Sleep hours",0.005]],
+      profile:[["Diabetes",12.4,40.2],["Difficulty walking",14.6,42.7],["Fair or poor health",16.3,46.7],["Arthritis",32.6,62.9]],
       text:"Among people who reported kidney disease, 40.2% also reported diabetes, against 12.4% of people without it. 63.6% were 65 or older (against 35.0%), and they reported more bad physical-health days (mean 10.0 against 4.0)."}
   },
   // [name, n aged 18–39 with the factor, young with %, young others %, old (65+) with %, old others %, validation young with %]
-  // Rates kept to 3 decimals so the risk ratios and points computed on the page match the CSV; shown to 1 decimal.
+  // Rates kept to 3 decimals so the prevalence ratios and points computed on the page match the CSV; shown to 1 decimal.
   factors: [
     ["Had a stroke",514,23.735,0.996,39.752,15.362,24.107],
     ["All teeth removed (vs none)",451,8.426,0.785,27.403,12.286,8.989],
@@ -416,7 +451,7 @@ const DATA = {
     ["Fair or poor general health",8028,3.799,0.839,33.233,12.784,4.152]
   ],
   // overall: [label, training rate %, CI low, CI high, validation rate %]
-  // rows: [factor, women rate %, women risk ratio, men rate %, men risk ratio, validation RR women, validation RR men]
+  // rows: [factor, women rate %, women prevalence ratio, men rate %, men prevalence ratio, validation ratio women, validation ratio men]
   sexUnder40: {
     overall: [["Women",1.07,0.97,1.18,1.12],["Men",1.27,1.16,1.39,1.13]],
     rows: [
@@ -427,15 +462,15 @@ const DATA = {
       ["Poor general health",8.5,9.10,8.2,7.15,6.72,5.80]
     ]
   },
-  // [title, training OR 18–39, training OR 65+, validation OR 18–39, validation OR 65+, deep-dive verdict (holds | partly | small), one-line reason (Mantel–Haenszel adjusted risk ratios, ages 18–39), recommended]
+  // [title, training OR 18–39, training OR 65+, validation OR 18–39, validation OR 65+, deep-dive verdict (training `verdict` in deep_dives.csv), one-line reason (Mantel–Haenszel adjusted prevalence ratios, ages 18–39), recommended]
   stories: [
-    ["Stroke",17.2,2.54,20.1,2.52,"holds","Smoking-adjusted risk ratio 17.2× (crude 23.8×); 18.1× after diabetes and 24.2× after sex. Confirmed on validation",true],
-    ["Kidney disease",4.86,1.76,4.43,1.77,"holds","Diabetes-adjusted risk ratio 6.1× (crude 8.4×); 7.1× after smoking and 8.6× after sex. Confirmed on validation",true],
-    ["All teeth removed",3.94,1.30,5.54,1.30,"partly","Smoking-adjusted risk ratio 4.1× (crude 7.5×): young adults with no teeth smoke much more often, so smoking explains part of this link. Validation too small to check",true],
-    ["Sleeping 4 hours or less",3.04,1.11,2.84,1.28,"holds","Smoking-adjusted risk ratio 3.7× (crude 4.5×); 4.1× after diabetes and 4.5× after sex. Confirmed on validation",true],
-    ["Smoking every day",2.64,1.06,3.50,0.97,"holds","General-health-adjusted risk ratio 2.8× (crude 3.6×); 3.3× after diabetes and 3.6× after sex. Confirmed on validation",true]
+    ["Stroke",17.2,2.54,20.1,2.52,"holds after adjustment","Smoking-adjusted prevalence ratio 17.2× (crude 23.8×); 18.1× after diabetes and 24.2× after sex. Also observed in validation",true],
+    ["Kidney disease",4.86,1.76,4.43,1.77,"holds after adjustment","Diabetes-adjusted prevalence ratio 6.1× (crude 8.4×); 7.1× after smoking and 8.6× after sex. Also observed in validation",true],
+    ["All teeth removed",3.94,1.30,5.54,1.30,"weakened after adjusting for smoking","Smoking-adjusted prevalence ratio 4.1× (crude 7.5×): young adults with no teeth smoke much more often, and comparing within smoking groups weakens this link. Validation too small to check",true],
+    ["Sleeping 4 hours or less",3.04,1.11,2.84,1.28,"holds after adjustment","Smoking-adjusted prevalence ratio 3.7× (crude 4.5×); 4.1× after diabetes and 4.5× after sex. Also observed in validation",true],
+    ["Smoking every day",2.64,1.06,3.50,0.97,"holds after adjustment","General-health-adjusted prevalence ratio 2.8× (crude 3.6×); 3.3× after diabetes and 3.6× after sex. Also observed in validation",true]
   ],
-  // story-log rows with verdict keep or needs check, other than the five above: [story, RR 18–39 training, RR validation, points, verdict, recommended]
+  // story-log rows with verdict keep or needs check, other than the five above: [story, prevalence ratio 18–39 training, validation, points, verdict, recommended]
   candidates: [
     ["Poor general health",8.0,6.3,7.3,"needs check",true],
     ["Difficulty dressing or bathing",7.7,7.8,7.0,"needs check",false],
@@ -464,10 +499,26 @@ const DATA = {
     ap:  ["Average precision",1,0.4,3,"","All three models reach about four times the baseline."],
     pr:  ["Precision",4,0.6,3,"","Logistic regression raises the fewest false alarms."],
     re:  ["Recall",5,0.6,3,"","The random forest finds the most cases, with the most false alarms."],
-    f1:  ["F1",6,0.6,3,"","The three models are level on F1."],
+    f1:  ["F1",6,0.6,3,"","The three models have similar F1 at their own thresholds."],
     acc: ["Accuracy",9,100,1,"%","The baseline has the highest accuracy and finds no cases at all."]
   },
   totalCases: 5963,
+  // decision log 21: validation AP, results/modelling/validation_metrics_three_models.csv
+  selection: {gbAP:0.364, lrAP:0.361},
+  // results/modelling/cv_training_summary.csv, metric average_precision: [model, mean, SD, folds, min, max, validation AP]
+  cv: [
+    ["Baseline (always no)",0.090,0.000,5,0.090,0.090,0.090],
+    ["Logistic regression",0.367,0.009,5,0.354,0.378,0.361],
+    ["Random forest",0.360,0.008,5,0.348,0.367,0.358],
+    ["Gradient boosting",0.370,0.009,5,0.359,0.379,0.364]
+  ],
+  // docs/monitoring_plan.md
+  deploy: [
+    "Check the model on BRFSS 2023 and later years before any real use: all data so far is from 2022.",
+    "Each new survey year: compare the age mix, smoking rate, general-health mix and share of missing answers with training, with alert limits.",
+    "Track recall and precision at the frozen threshold, and average precision, on every new year; watch for changed questions.",
+    "Retrain if average precision or recall falls below agreed limits or the questionnaire changes; the model owner role decides."
+  ],
   // [label, found, false alarms, accuracy %, sentence]
   thresholds: [
     ["Chosen: 0.215",2792,4894,87.8,"The chosen threshold finds almost half of the cases."],
@@ -549,8 +600,9 @@ table("agree", ["Predictor","Logistic regression","Gradient boosting","Random fo
 const q2Keys = Object.keys(DATA.q2); let q2Sel = 0;
 function drawQ2(){
   const k = q2Keys[q2Sel], d = DATA.q2[k];
-  $("q2Bars").innerHTML = "";
-  bars("q2Bars", d.links.map(l=>[l[0]+" ("+l[1]+")", l[2], l[3] ? "d" : ""]), 0.6, 3, "");
+  $("q2Bars").innerHTML = ""; $("q2Num").innerHTML = "";
+  bars("q2Bars", d.cat.map(l=>[l[0], l[1], ""]), 0.6, 3, "");
+  bars("q2Num", d.num.map(l=>[l[0], l[1], "c"]), 0.6, 3, "");
   $("q2ProfH").textContent = "What the links look like: "+d.groups[1].toLowerCase()+" vs "+d.groups[0].toLowerCase();
   $("q2Legend").innerHTML = `<span><i style="background:var(--cool)"></i>${d.groups[0]}</span><span><i style="background:var(--pulse)"></i>${d.groups[1]}</span>`;
   $("q2Prof").innerHTML = d.profile.map(([item,a,b])=>
@@ -562,6 +614,8 @@ function drawQ2(){
   $("q2Text").textContent = d.text;
 }
 chips("q2Chips", q2Keys, 0, i=>{ q2Sel=i; drawQ2(); });
+$("q2Conf").textContent = `${DATA.q2Meta.confirmed} of ${DATA.q2Meta.reported} reported links (${DATA.q2Meta.reportedCat} categorical, ${DATA.q2Meta.reportedNum} numeric) meet the validation rule.`;
+$("q2Src").textContent = `results/q2/q2_associations.csv · 95% bootstrap intervals are within ±${DATA.q2Meta.maxHalfWidth.toFixed(3)} of each score`;
 function drawPredictors(){ $("impBars").innerHTML=""; bars("impBars", DATA.importance, 0.11, 3, ""); drawOR(); }
 
 /* ---------- Young adults ---------- */
@@ -586,27 +640,27 @@ try{ const s = +localStorage.getItem("hd-factor"); if(DATA.factors[s]) state.fac
 chips("facChips", DATA.factors.map(f=>f[0]), state.fac, i=>{ state.fac=i; drawFactor(); });
 seg("bandSeg","b", v=>{ state.band=v; drawFactor(); });
 seg("scaleSeg","s", v=>{ state.scale=v; drawFactor(); });
-table("yaTable", ["Factor","People (18–39)","Rate with","Rate of others","Risk ratio","Points","Validation rate (18–39)"],
+table("yaTable", ["Factor","People (18–39)","Rate with","Rate of others","Prevalence ratio","Points","Validation rate (18–39)"],
   DATA.factors.map(f=>[f[0],fmt(f[1]),f[2].toFixed(1)+"%",f[3].toFixed(1)+"%",(f[2]/f[3]).toFixed(1)+"×","+"+(f[2]-f[3]).toFixed(1),f[6].toFixed(1)+"%"]));
 { const sx = DATA.sexUnder40, [w,m] = sx.overall;
   $("sexOverall").innerHTML = sx.overall.map(([l,r,lo,hi,v])=>
     `<div><h3>${l} aged 18–39</h3><div class="big">${r.toFixed(2)}<small>% report heart disease</small></div><p class="note">95% CI ${lo.toFixed(2)}–${hi.toFixed(2)}% · validation ${v.toFixed(2)}%</p></div>`).join("");
   $("sexText").textContent = `In training, men under 40 report heart disease slightly more often than women (${m[1].toFixed(2)}% against ${w[1].toFixed(2)}%), but on validation the rates are the same (${m[4].toFixed(2)}% against ${w[4].toFixed(2)}%), so there is no clear sex difference at this age.`;
-  table("sexTable", ["Factor","Women: rate with","Women: risk ratio","Men: rate with","Men: risk ratio","Validation risk ratio (women / men)"],
+  table("sexTable", ["Factor","Women: rate with","Women: prevalence ratio","Men: rate with","Men: prevalence ratio","Validation prevalence ratio (women / men)"],
     sx.rows.map(r=>[r[0],r[1].toFixed(1)+"%",r[2].toFixed(2)+"×",r[3].toFixed(1)+"%",r[4].toFixed(2)+"×",r[5].toFixed(2)+"× / "+r[6].toFixed(2)+"×"]));
 }
 
 /* ---------- Stories ---------- */
-const VERDICT = {holds:["ok","Holds"], partly:["todo","Partly explained"], small:["na","Too small to check"]};
+const verdictPill = v => [v.startsWith("holds") ? "ok" : v.startsWith("weakened") ? "todo" : "na", v[0].toUpperCase() + v.slice(1)];
 const recTag = r => r ? '<span class="pill rec">Recommended</span>' : "";
 $("cards").innerHTML = DATA.stories.map(s=>
   `<div class="card"><h3>${s[0]}${recTag(s[7])}</h3>
      <div><div class="big"><span class="sy"></span></div><div class="note">the odds of heart disease at ages 18–39, compared with others the same age</div></div>
      <div class="lol"><span>18–39</span><span class="rail"><span class="stem"></span><span class="dot"></span></span><b class="ly"></b></div>
      <div class="lol old"><span>65+</span><span class="rail"><span class="stem"></span><span class="dot"></span></span><b class="lo"></b></div>
-     <p><span class="pill ok">Confirmed</span> <span class="note">holds on both splits</span></p>
-     <p><span class="pill ${VERDICT[s[5]][0]}">${VERDICT[s[5]][1]}</span> <span class="note">Deep dive (ages 18–39, training): ${s[6]}</span></p></div>`).join("");
-table("candTable", ["Story","Risk ratio 18–39 (training / validation)","Points","Verdict"],
+     <p><span class="pill ok">Also observed in validation</span> <span class="note">same age ordering on the validation split</span></p>
+     <p><span class="pill ${verdictPill(s[5])[0]}">${verdictPill(s[5])[1]}</span> <span class="note">Deep dive (ages 18–39, training): ${s[6]}</span></p></div>`).join("");
+table("candTable", ["Story","Prevalence ratio 18–39 (training / validation)","Points","Verdict"],
   DATA.candidates.map(c=>[c[0]+recTag(c[5]), c[1].toFixed(1)+"× / "+c[2].toFixed(1)+"×", "+"+c[3].toFixed(1),
     c[4]==="keep" ? '<span class="pill ok">Keep</span>' : '<span class="pill todo">Needs check</span>']));
 function drawStories(){
@@ -635,8 +689,15 @@ function drawThr(){
 }
 chips("thrChips", DATA.thresholds.map(t=>t[0]), 0, i=>{ state.thr=i; drawThr(); });
 table("modelTable", ["Model","AP","ROC-AUC","Threshold","Precision","Recall","F1","Cases found","False alarms","Accuracy"],
-  DATA.models.map(m=>[m[0]+(m[10]?" (selected)":""),m[1].toFixed(3),m[2].toFixed(3),m[3],m[4].toFixed(3),m[5].toFixed(3),m[6].toFixed(3),fmt(m[7]),fmt(m[8]),m[9].toFixed(1)+"%"]),
+  DATA.models.map(m=>[m[0]+(m[10]?" (primary)":""),m[1].toFixed(3),m[2].toFixed(3),m[3],m[4].toFixed(3),m[5].toFixed(3),m[6].toFixed(3),fmt(m[7]),fmt(m[8]),m[9].toFixed(1)+"%"]),
   DATA.models.findIndex(m=>m[10]));
+{ const s = DATA.selection;
+  $("selText").textContent = `Gradient boosting achieved the highest validation average precision (AP ${s.gbAP.toFixed(3)} against ${s.lrAP.toFixed(3)} for logistic regression). Logistic regression is kept as the primary model for its interpretability and similar observed performance. All three models and the baseline stay in the final test comparison, where a paired bootstrap compares them. This choice was recorded before the test split was opened.`; }
+{ const vary = DATA.cv.filter(r=>r[5]>r[4]), lo = Math.min(...vary.map(r=>r[4])), hi = Math.max(...vary.map(r=>r[5])), x = v => (v-lo)/(hi-lo)*100;
+  table("cvTable", ["Model","AP mean ± SD (5 folds)","Fold range","","Validation AP"],
+    DATA.cv.map(([m,mean,sd,_,min,max,val])=>[m, mean.toFixed(3)+" ± "+sd.toFixed(3), min.toFixed(3)+"–"+max.toFixed(3),
+      max>min ? `<span class="cvrange" aria-hidden="true"><i style="left:${x(min)}%;width:${x(max)-x(min)}%"></i><b style="left:${x(mean)}%"></b></span>` : "same in every fold", val.toFixed(3)])); }
+$("deployList").innerHTML = DATA.deploy.map(d=>`<li>${d}</li>`).join("");
 function drawModels(){ $("metBars").innerHTML=""; drawMetric(); $("thrFound").style.width="0"; drawThr(); }
 
 /* ---------- Tabs (hash routing) and theme ---------- */

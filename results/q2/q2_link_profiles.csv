@@ -14,16 +14,30 @@ AgeCategory,HadSkinCancer,65+,Yes (%),16.29890360349597,108811
 AgeCategory,DifficultyWalking,18-39,Yes (%),3.653780565564898,67437
 AgeCategory,DifficultyWalking,40-64,Yes (%),14.731264060742408,113792
 AgeCategory,DifficultyWalking,65+,Yes (%),25.390524846401476,105307
-GeneralHealth,PhysicalHealthDays,Poor,median,30.0,12786
-GeneralHealth,PhysicalHealthDays,Poor,mean,23.636477397153136,12786
-GeneralHealth,PhysicalHealthDays,Fair,median,5.0,39221
-GeneralHealth,PhysicalHealthDays,Fair,mean,10.938043395119962,39221
-GeneralHealth,PhysicalHealthDays,Good,median,0.0,96811
-GeneralHealth,PhysicalHealthDays,Good,mean,3.456590676679303,96811
-GeneralHealth,PhysicalHealthDays,Very good,median,0.0,101978
-GeneralHealth,PhysicalHealthDays,Very good,mean,1.6966600639353586,101978
-GeneralHealth,PhysicalHealthDays,Excellent,median,0.0,49418
-GeneralHealth,PhysicalHealthDays,Excellent,mean,1.0678902424217895,49418
+AgeCategory,MentalHealthDays,18-39,median,2.0,70554
+AgeCategory,MentalHealthDays,18-39,mean,6.507993877030359,70554
+AgeCategory,MentalHealthDays,40-64,median,0.0,118210
+AgeCategory,MentalHealthDays,40-64,mean,4.619304627358091,118210
+AgeCategory,MentalHealthDays,65+,median,0.0,107401
+AgeCategory,MentalHealthDays,65+,mean,2.7270695803577247,107401
+AgeCategory,BMI,18-39,median,26.57,63126
+AgeCategory,BMI,18-39,mean,27.928957798688337,63126
+AgeCategory,BMI,40-64,median,28.32,107715
+AgeCategory,BMI,40-64,mean,29.504520168964397,107715
+AgeCategory,BMI,65+,median,27.12,100694
+AgeCategory,BMI,65+,mean,27.896120920809583,100694
+AgeCategory,SleepHours,18-39,median,7.0,71233
+AgeCategory,SleepHours,18-39,mean,6.884955006808642,71233
+AgeCategory,SleepHours,40-64,median,7.0,119138
+AgeCategory,SleepHours,40-64,mean,6.8679682385133205,119138
+AgeCategory,SleepHours,65+,median,7.0,108288
+AgeCategory,SleepHours,65+,mean,7.291611258865248,108288
+AgeCategory,PhysicalHealthDays,18-39,median,0.0,70526
+AgeCategory,PhysicalHealthDays,18-39,mean,2.8748546635283443,70526
+AgeCategory,PhysicalHealthDays,40-64,median,0.0,117973
+AgeCategory,PhysicalHealthDays,40-64,mean,4.576784518491519,117973
+AgeCategory,PhysicalHealthDays,65+,median,0.0,106399
+AgeCategory,PhysicalHealthDays,65+,mean,5.014765176364439,106399
 GeneralHealth,DifficultyWalking,Poor,Yes (%),69.6573060447406,12606
 GeneralHealth,DifficultyWalking,Fair,Yes (%),41.127694859038144,39195
 GeneralHealth,DifficultyWalking,Good,Yes (%),15.714909152838242,93949
@@ -39,6 +53,26 @@ GeneralHealth,DifficultyDressingBathing,Fair,Yes (%),10.296999465553661,39293
 GeneralHealth,DifficultyDressingBathing,Good,Yes (%),2.594033722438392,94062
 GeneralHealth,DifficultyDressingBathing,Very good,Yes (%),0.7459041416505546,98270
 GeneralHealth,DifficultyDressingBathing,Excellent,Yes (%),0.5986620648515063,46938
+GeneralHealth,PhysicalActivities,Poor,Yes (%),39.68589549984899,13244
+GeneralHealth,PhysicalActivities,Fair,Yes (%),57.732758202878884,41266
+GeneralHealth,PhysicalActivities,Good,Yes (%),73.3764269291275,99164
+GeneralHealth,PhysicalActivities,Very good,Yes (%),85.09049290993386,103102
+GeneralHealth,PhysicalActivities,Excellent,Yes (%),88.30497264145271,49893
+GeneralHealth,DifficultyConcentrating,Poor,Yes (%),40.678642714570856,12525
+GeneralHealth,DifficultyConcentrating,Fair,Yes (%),25.24632117722329,39075
+GeneralHealth,DifficultyConcentrating,Good,Yes (%),11.965811965811966,93951
+GeneralHealth,DifficultyConcentrating,Very good,Yes (%),6.106218090840673,98326
+GeneralHealth,DifficultyConcentrating,Excellent,Yes (%),4.324175006905931,47061
+GeneralHealth,PhysicalHealthDays,Poor,median,30.0,12786
+GeneralHealth,PhysicalHealthDays,Poor,mean,23.636477397153136,12786
+GeneralHealth,PhysicalHealthDays,Fair,median,5.0,39221
+GeneralHealth,PhysicalHealthDays,Fair,mean,10.938043395119962,39221
+GeneralHealth,PhysicalHealthDays,Good,median,0.0,96811
+GeneralHealth,PhysicalHealthDays,Good,mean,3.456590676679303,96811
+GeneralHealth,PhysicalHealthDays,Very good,median,0.0,101978
+GeneralHealth,PhysicalHealthDays,Very good,mean,1.6966600639353586,101978
+GeneralHealth,PhysicalHealthDays,Excellent,median,0.0,49418
+GeneralHealth,PhysicalHealthDays,Excellent,mean,1.0678902424217895,49418
 GeneralHealth,MentalHealthDays,Poor,median,10.0,12822
 GeneralHealth,MentalHealthDays,Poor,mean,12.74364373732647,12822
 GeneralHealth,MentalHealthDays,Fair,median,2.0,40129
@@ -49,6 +83,26 @@ GeneralHealth,MentalHealthDays,Very good,median,0.0,101813
 GeneralHealth,MentalHealthDays,Very good,mean,2.955241472110634,101813
 GeneralHealth,MentalHealthDays,Excellent,median,0.0,49348
 GeneralHealth,MentalHealthDays,Excellent,mean,2.124584582961822,49348
+GeneralHealth,BMI,Poor,median,28.94,12010
+GeneralHealth,BMI,Poor,mean,30.468358867610323,12010
+GeneralHealth,BMI,Fair,median,29.49,36901
+GeneralHealth,BMI,Fair,mean,30.749130104875203,36901
+GeneralHealth,BMI,Good,median,28.52,87800
+GeneralHealth,BMI,Good,mean,29.531917767653756,87800
+GeneralHealth,BMI,Very good,median,26.87,93023
+GeneralHealth,BMI,Very good,mean,27.627929651806543,93023
+GeneralHealth,BMI,Excellent,median,25.29,44428
+GeneralHealth,BMI,Excellent,mean,26.05928063383452,44428
+GeneralHealth,SleepHours,Poor,median,6.0,12867
+GeneralHealth,SleepHours,Poor,mean,6.801507732960286,12867
+GeneralHealth,SleepHours,Fair,median,7.0,40602
+GeneralHealth,SleepHours,Fair,mean,6.873528397615881,40602
+GeneralHealth,SleepHours,Good,median,7.0,98230
+GeneralHealth,SleepHours,Good,mean,6.9884862058434285,98230
+GeneralHealth,SleepHours,Very good,median,7.0,102595
+GeneralHealth,SleepHours,Very good,mean,7.086778108094936,102595
+GeneralHealth,SleepHours,Excellent,median,7.0,49608
+GeneralHealth,SleepHours,Excellent,mean,7.153120464441219,49608
 Sex,HadDepressiveDisorder,Male,No (%),85.10035419126328,143990
 Sex,HadDepressiveDisorder,Male,Yes (%),14.899645808736716,143990
 Sex,HadDepressiveDisorder,Female,No (%),74.37546939830833,162442
@@ -77,6 +131,22 @@ Sex,HadArthritis,Male,No (%),70.91821507152623,144073
 Sex,HadArthritis,Male,Yes (%),29.08178492847376,144073
 Sex,HadArthritis,Female,No (%),61.4497802617163,162466
 Sex,HadArthritis,Female,Yes (%),38.5502197382837,162466
+Sex,MentalHealthDays,Male,median,0.0,142062
+Sex,MentalHealthDays,Male,mean,3.6582689248356353,142062
+Sex,MentalHealthDays,Female,median,0.0,159976
+Sex,MentalHealthDays,Female,mean,4.986247937190579,159976
+Sex,PhysicalHealthDays,Male,median,0.0,141666
+Sex,PhysicalHealthDays,Male,mean,3.920023153050132,141666
+Sex,PhysicalHealthDays,Female,median,0.0,159136
+Sex,PhysicalHealthDays,Female,mean,4.661603911120048,159136
+Sex,SleepHours,Male,median,7.0,143377
+Sex,SleepHours,Male,mean,6.9961290862551175,143377
+Sex,SleepHours,Female,median,7.0,161178
+Sex,SleepHours,Female,mean,7.05091885989403,161178
+Sex,BMI,Male,median,27.61,134202
+Sex,BMI,Male,mean,28.601408771851386,134202
+Sex,BMI,Female,median,27.32,140550
+Sex,BMI,Female,mean,28.455690572749912,140550
 HadStroke,GeneralHealth,Yes,Excellent (%),4.562533548040794,13041
 HadStroke,GeneralHealth,Yes,Fair (%),28.579096695038725,13041
 HadStroke,GeneralHealth,Yes,Good (%),32.144774173759686,13041
@@ -105,10 +175,26 @@ HadStroke,RemovedTeeth,No,1 to 5 (%),29.646453571142644,287289
 HadStroke,RemovedTeeth,No,"6 or more, but not all (%)",9.89456609894566,287289
 HadStroke,RemovedTeeth,No,All (%),5.306155126022925,287289
 HadStroke,RemovedTeeth,No,None of them (%),55.15282520388877,287289
+HadStroke,DifficultyErrands,Yes,No (%),76.1299662216503,12434
+HadStroke,DifficultyErrands,Yes,Yes (%),23.870033778349686,12434
+HadStroke,DifficultyErrands,No,No (%),93.15362191417525,277519
+HadStroke,DifficultyErrands,No,Yes (%),6.846378085824754,277519
 HadStroke,PhysicalHealthDays,Yes,median,3.0,12554
 HadStroke,PhysicalHealthDays,Yes,mean,9.963278636291221,12554
 HadStroke,PhysicalHealthDays,No,median,0.0,287601
 HadStroke,PhysicalHealthDays,No,mean,4.052385075156206,287601
+HadStroke,MentalHealthDays,Yes,median,0.0,12715
+HadStroke,MentalHealthDays,Yes,mean,6.083759339362957,12715
+HadStroke,MentalHealthDays,No,median,0.0,288671
+HadStroke,MentalHealthDays,No,mean,4.279013132597317,288671
+HadStroke,BMI,Yes,median,27.99,12042
+HadStroke,BMI,Yes,mean,29.039872944693574,12042
+HadStroke,BMI,No,median,27.41,262087
+HadStroke,BMI,No,mean,28.50200448705964,262087
+HadStroke,SleepHours,Yes,median,7.0,12780
+HadStroke,SleepHours,Yes,mean,7.10962441314554,12780
+HadStroke,SleepHours,No,median,7.0,291110
+HadStroke,SleepHours,No,mean,7.0214420665727735,291110
 HadKidneyDisease,GeneralHealth,Yes,Excellent (%),3.9490720759602937,13902
 HadKidneyDisease,GeneralHealth,Yes,Fair (%),29.3482952093224,13902
 HadKidneyDisease,GeneralHealth,Yes,Good (%),33.14630988347,13902
@@ -137,7 +223,23 @@ HadKidneyDisease,AgeCategory,Yes,65+ (%),63.628434365460095,13758
 HadKidneyDisease,AgeCategory,No,18-39 (%),24.678228165482658,287160
 HadKidneyDisease,AgeCategory,No,40-64 (%),40.27998328458003,287160
 HadKidneyDisease,AgeCategory,No,65+ (%),35.04178854993732,287160
+HadKidneyDisease,HadArthritis,Yes,No (%),37.124154797870816,13902
+HadKidneyDisease,HadArthritis,Yes,Yes (%),62.875845202129184,13902
+HadKidneyDisease,HadArthritis,No,No (%),67.35621069667607,291642
+HadKidneyDisease,HadArthritis,No,Yes (%),32.64378930332394,291642
 HadKidneyDisease,PhysicalHealthDays,Yes,median,3.0,13439
 HadKidneyDisease,PhysicalHealthDays,Yes,mean,9.995609792395268,13439
 HadKidneyDisease,PhysicalHealthDays,No,median,0.0,286374
 HadKidneyDisease,PhysicalHealthDays,No,mean,4.026859980305475,286374
+HadKidneyDisease,BMI,Yes,median,28.89,12667
+HadKidneyDisease,BMI,Yes,mean,29.976475882213627,12667
+HadKidneyDisease,BMI,No,median,27.39,261169
+HadKidneyDisease,BMI,No,mean,28.45302807760492,261169
+HadKidneyDisease,MentalHealthDays,Yes,median,0.0,13635
+HadKidneyDisease,MentalHealthDays,Yes,mean,5.816134946828016,13635
+HadKidneyDisease,MentalHealthDays,No,median,0.0,287398
+HadKidneyDisease,MentalHealthDays,No,mean,4.283203084224664,287398
+HadKidneyDisease,SleepHours,Yes,median,7.0,13693
+HadKidneyDisease,SleepHours,Yes,mean,7.060322792667787,13693
+HadKidneyDisease,SleepHours,No,median,7.0,289847
+HadKidneyDisease,SleepHours,No,mean,7.02372286068167,289847

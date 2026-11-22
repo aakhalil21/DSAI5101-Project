@@ -17,18 +17,27 @@ Where each part of `DATA` comes from:
 | `tiles` (440,111 rows) | Training + validation row counts, plus the test count in the main README (308,080 + 66,016 + 66,015) |
 | `tiles` (9.03%), `ageRates` | Training split (`data/processed/observed/training.csv`), heart disease rate overall and by age band |
 | `tiles` (34 predictors) | 38 predictors minus ChestScan, PneumoVaxEver, height and weight (`results/modelling/frozen_settings.json`) |
-| `tiles` (AP 0.361, baseline 0.090), `models`, `metrics`, `totalCases` | `results/modelling/validation_metrics_three_models.csv` |
+| `tiles` (AP 0.361, baseline 0.090), `models`, `metrics`, `totalCases` | `results/modelling/validation_metrics_three_models.csv`; the tile's AP is the primary model's (logistic regression) |
 | `thresholds` | `results/modelling/validation_metrics.csv` (default 0.5 and chosen threshold rows for logistic regression) |
 | `importance` | `results/modelling/predictor_importance.csv`, logistic regression, seed 42 |
 | `agreement` | `results/modelling/predictor_importance.csv`, rank 1–5 for each model |
-| `oddsRatios` | `results/modelling/odds_ratios.csv` |
-| `q2` links (Q2: linked answers tab) | `results/q2/q2_associations.csv`, top 5 per predictor (`top5`), `measure` and `score_train`; all 25 are `confirmed` on validation |
-| `q2` profiles and text (Q2: linked answers tab) | `results/q2/q2_link_profiles.csv`, training split; "fair or poor health" is the sum of the Fair and Poor shares |
+| `oddsRatios` | `results/modelling/odds_ratios.csv`. These come from a **separate unpenalised logistic regression** with reference categories, fitted on the training split for interpretation (decision log 17 and 22). They are not the coefficients of the selected predictive pipeline (penalised, C = 0.1, standardised inputs) |
+| `q2.*.cat` (Q2 tab, categorical links) | `results/q2/q2_associations.csv`: rows with `top5_categorical` = True (top 5 by Cramér's V per predictor, ranked by `rank_within_measure`), `score_train` |
+| `q2.*.num` (Q2 tab, numeric links) | `results/q2/q2_associations.csv`: rows with `measure_group` = numeric (all 4 numeric candidates, ranked by eta, `rank_within_measure`), `score_train`. Shown in a separate block from the V links; the two measures are never on one sorted axis |
+| `q2Meta` (Q2 tab) | `results/q2/q2_associations.csv`: `confirmed` counts over the 45 reported links (25 categorical, 20 numeric); `maxHalfWidth` is the largest distance from `score_train` to `ci_low_train` or `ci_high_train` |
+| `q2` profiles and text (Q2 tab) | `results/q2/q2_link_profiles.csv`, training split; "fair or poor health" is the sum of the Fair and Poor shares |
 | `factors` (Young adults tab) | `results/stories/age_band_profiles.csv`: the 12 factors with `enough_cases` at 18–39 and the highest training `risk_ratio`. "People (18–39)" is `n_with`; the rates are `rate_with` and `rate_without` for 18–39 and 65+, and `rate_with_valid` for 18–39, as percentages to 3 decimals (shown to 1) |
-| `sexUnder40` (Young adults tab) | `results/stories/sex_under40.csv`: the `(overall)` rows for women and men, and the 5 factors whose training risk ratio differs most between women and men (at least 10 cases in each sex) |
+| `sexUnder40` (Young adults tab) | `results/stories/sex_under40.csv`: the `(overall)` rows for women and men, and the 5 factors whose training prevalence ratio (`risk_ratio`) differs most between women and men (at least 10 cases in each sex) |
 | `stories` (odds ratios) | `results/stories/age_interactions.csv`, Model B, `odds_ratio` for 18-39 and 65+ (training and validation) |
-| `stories` (deep-dive pill and line) | `results/stories/deep_dives.csv`: training `verdict` per story; the line quotes the `adjusted` rows (Mantel–Haenszel risk ratio per splitting variable vs the crude 18–39 ratio). Holds = every adjusted ratio keeps at least 67% of the crude one; partly explained = below 67% but still above 1; validation confirms when its CIs stay above 1 and contain the training value |
+| `stories` (deep-dive pill and line) | `results/stories/deep_dives.csv`: training `verdict` per story, quoted as is ("holds after adjustment", "weakened after adjusting for X"); the line quotes the `adjusted` rows (Mantel–Haenszel prevalence ratio per splitting variable vs the crude 18–39 ratio). Holds after adjustment = every adjusted ratio keeps at least 67% of the crude one; weakened = below 67% but still above 1; inconclusive = an adjusted interval includes 1. "Also observed in validation" = `validation_agrees` is yes (the validation CIs stay above 1 and contain the training value) |
 | `stories` (Recommended), `candidates` | `results/stories/story_log.csv` (`risk_ratio`, `risk_ratio_valid`, `pct_points`, `verdict`); the recommended shortlist is listed in section 11.1 of `notebooks/06_age_interactions.ipynb` |
+| `selection` (Models tab) | `results/modelling/validation_metrics_three_models.csv`, `average_precision` for gradient boosting and logistic regression; the statement is decision log entry 21 |
+| `cv` (Models tab) | `results/modelling/cv_training_summary.csv`, rows with `metric` = average_precision: `mean`, `sd`, `n_folds`, `min`, `max`; the last value is the validation AP from `validation_metrics_three_models.csv` |
+| `deploy` (Models tab, "After deployment") | `docs/monitoring_plan.md`, summarised in 4 bullets |
+
+**`risk_ratio` columns hold prevalence ratios.** The data is cross-sectional (who reports heart disease now, not future risk), so every ratio of two rates in `results/stories/` is a prevalence ratio. The column names were kept so that nothing that reads them breaks. The same applies to `risk_ratio_valid`, `crude_rr` and `adjusted_rr`.
+
+**Exploratory status.** The young-adult stories were found by searching many factors, and the validation split was used both to filter and to check them. The dashboard labels them "Exploratory". Only the test split is untouched.
 
 ## Placeholders still to fill
 

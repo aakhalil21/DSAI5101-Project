@@ -225,3 +225,6 @@ __marimo__/
 /data/processed/*.csv
 /data/archive/
 # Frozen manifests in data/manifests/ remain trackable.
+
+# Frozen fitted models: random_forest.joblib is over 50 MB (models/manifest.json stays tracked)
+models/*.joblib

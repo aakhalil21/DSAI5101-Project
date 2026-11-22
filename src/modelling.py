@@ -15,6 +15,7 @@ from sklearn.base import clone
 from sklearn.compose import ColumnTransformer
 from sklearn.exceptions import ConvergenceWarning
 from sklearn.impute import SimpleImputer
+from sklearn.model_selection import StratifiedGroupKFold
 from sklearn.metrics import (average_precision_score, confusion_matrix, f1_score,
                              precision_recall_curve, precision_score, recall_score,
                              roc_auc_score)
@@ -44,6 +45,20 @@ def load_split(name: str) -> pd.DataFrame:
     if name not in {"training", "validation"}:
         raise ValueError("Only 'training' and 'validation' may be loaded during model development.")
     return pd.read_csv(OBSERVED_DIR / f"{name}.csv")
+
+
+def cv_splitter(n_splits: int = 5) -> StratifiedGroupKFold:
+    """Group-aware, stratified K-fold used for the cross-validated spread (training split only).
+
+    Rows that share a ``duplicate_group`` always land in the same fold, so copies of one
+    answer pattern never sit on both sides of a fold boundary.
+    """
+    return StratifiedGroupKFold(n_splits=n_splits, shuffle=True, random_state=SEED)
+
+
+def group_folds(frame: pd.DataFrame, n_splits: int = 5) -> list[tuple[np.ndarray, np.ndarray]]:
+    """(train_index, held_out_index) pairs for ``frame``, grouped by ``duplicate_group``."""
+    return list(cv_splitter(n_splits).split(frame, frame[TARGET].astype(int), groups=frame["duplicate_group"]))
 
 
 def split_xy(frame: pd.DataFrame, drop: list[str] | None = None) -> tuple[pd.DataFrame, pd.Series]:

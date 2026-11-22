@@ -1,0 +1,80 @@
+{
+  "created_on": "2026-11-22",
+  "description": "Frozen models from notebooks/04_modelling.ipynb, fitted on the observed training split only with the settings in results/modelling/frozen_settings.json. The test split was not read.",
+  "versions": {
+    "python": "3.12.10",
+    "scikit-learn": "1.9.1",
+    "numpy": "2.5.3",
+    "pandas": "3.0.6",
+    "joblib": "1.6.0"
+  },
+  "frozen_on": "2026-11-14",
+  "excluded_features": [
+    "heart_disease",
+    "row_id",
+    "duplicate_group",
+    "HadHeartAttack",
+    "HadAngina",
+    "ChestScan",
+    "PneumoVaxEver"
+  ],
+  "models": [
+    {
+      "file": "baseline.joblib",
+      "model": "Baseline",
+      "sha256": "41aa7fcfd18860d6016abfc154603c9fa1327f01c47d3fdf808dfab4e1dcf0f6",
+      "size_bytes": 889,
+      "threshold": 0.5,
+      "settings": {
+        "strategy": "most_frequent"
+      },
+      "validation_average_precision": 0.09032658749394086
+    },
+    {
+      "file": "logreg.joblib",
+      "model": "Logistic regression",
+      "sha256": "473f9c2c7bc9a6b038cddbdc1bfd33c681084ffbde4e2db4954be7f36ccf79e9",
+      "size_bytes": 5413,
+      "threshold": 0.2154710363672758,
+      "settings": {
+        "C": 0.1,
+        "class_weight": null,
+        "max_iter": 2000
+      },
+      "validation_average_precision": 0.36062667007587684
+    },
+    {
+      "file": "random_forest.joblib",
+      "model": "Random forest",
+      "sha256": "0ec3e8f99873ed39315b281c652ef241c51b0a81f4bf2e07a027a09964ee58f6",
+      "size_bytes": 51462080,
+      "threshold": 0.6296148236752989,
+      "settings": {
+        "n_estimators": 200,
+        "max_features": "sqrt",
+        "max_depth": null,
+        "min_samples_leaf": 20,
+        "class_weight": "balanced_subsample"
+      },
+      "validation_average_precision": 0.3580464635892805
+    },
+    {
+      "file": "grad_boost.joblib",
+      "model": "Gradient boosting",
+      "sha256": "298bc82fc66b1de66324ca6f98a9bceeb095aee9b0715c0d4887c0fb994aa07d",
+      "size_bytes": 270753,
+      "threshold": 0.20545158093248195,
+      "settings": {
+        "learning_rate": 0.05,
+        "max_leaf_nodes": 31,
+        "min_samples_leaf": 100,
+        "max_iter": 1000,
+        "early_stopping": true,
+        "validation_fraction": 0.1,
+        "n_iter_no_change": 30,
+        "n_iter_": 179
+      },
+      "validation_average_precision": 0.3644147718318024
+    }
+  ]
+}

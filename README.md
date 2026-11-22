@@ -31,6 +31,9 @@ Expected rows: training **308,080**, validation **66,016**, test **66,015**, unk
 | `results/output_manifest.csv` | Every saved table and figure, the notebook cell that writes it, and whether it is reproduced and cited in the EDA report |
 | `Reports/` | Project proposal and the Member 2 EDA summary report |
 | `dashboard/` | Interactive results dashboard (single HTML file; see `dashboard/README.md`) |
+| `results/modelling/`, `results/q2/`, `results/stories/` | Modelling (Q1), association (Q2) and age-interaction outputs from notebooks 04, 05 and 06. The odds ratios in `odds_ratios.csv` come from a separate interpretation model, not the selected pipeline; the `risk_ratio` columns in `results/stories/` hold prevalence ratios |
+| `models/` | Frozen fitted models for the test notebook (written by `notebooks/04_modelling.ipynb`, section 20), with `manifest.json` (SHA-256, sizes, versions, settings, thresholds) |
+| `docs/monitoring_plan.md` | What to monitor, and when to retrain, if the model is used after the project |
 
 Member 2 should open **`data/processed/observed/training.csv`** for EDA and observed-value associations. Member 3 should use the observed splits for modeling, fitting preprocessing within each training fold during cross-validation. Keep missing values visible and report denominators. Use validation only for model decisions and test only for final evaluation. `heart_disease` stays in each saved dataset, but separate it as `y`; do not include it in `X`. `row_id` and `duplicate_group` are metadata, never predictors.
 
