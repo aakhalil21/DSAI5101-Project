@@ -64,6 +64,9 @@ h3{font-size:14px;margin:0;font-weight:600}
 .pill{display:inline-block;padding:2px 9px;border-radius:999px;font-size:12px;font-weight:600}
 .pill.ok{background:var(--good-bg);color:var(--good)}
 .pill.todo{background:var(--warn-bg);color:var(--warn)}
+.pill.na{background:var(--raised);color:var(--muted)}
+.pill.rec{background:none;border:1px solid var(--pulse);color:var(--pulse);font-size:11px;padding:1px 7px;margin-left:6px;vertical-align:1px}
+.wrapname td:first-child{white-space:normal;min-width:140px}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
 .chip{background:var(--raised);border:1px solid var(--line);border-radius:999px;padding:6px 13px;font-size:13px;transition:background .2s,color .2s,transform .2s var(--ease)}
 .chip:hover{transform:translateY(-1px)}
@@ -270,8 +273,16 @@ footer{color:var(--muted);font-size:12.5px;padding:0 0 28px}
   </div>
   <div class="panel">
     <h3>All factors, ages 18–39</h3>
-    <div class="tablewrap"><table id="yaTable"></table></div>
-    <p class="src">Risk ratio = rate with the factor ÷ rate of others. Points = difference in percentage points.</p>
+    <div class="tablewrap wrapname"><table id="yaTable"></table></div>
+    <p class="src">results/stories/age_band_profiles.csv · the 12 factors with the highest training risk ratio at 18–39 (at least 30 cases). Risk ratio = rate with the factor ÷ rate of others (the comparison group is in brackets where it is not "everyone else"). Points = difference in percentage points.</p>
+  </div>
+  <div class="panel">
+    <h3>Women and men under 40</h3>
+    <div class="duo" id="sexOverall"></div>
+    <p class="note" id="sexText"></p>
+    <h3>Where the factor's risk ratio differs most between women and men</h3>
+    <div class="tablewrap wrapname"><table id="sexTable"></table></div>
+    <p class="src">results/stories/sex_under40.csv · ages 18–39, training split unless stated; factors with at least 10 cases in each sex. 95% Wilson intervals.</p>
   </div>
 </section>
 
@@ -285,6 +296,12 @@ footer{color:var(--muted);font-size:12.5px;padding:0 0 28px}
     <span class="note">Switch to check that each story holds on data the models never saw.</span>
   </div>
   <div class="cards" id="cards"></div>
+  <div class="panel">
+    <h3>Other candidate stories</h3>
+    <p class="note">Other factors linked with heart disease at ages 18–39 on both splits (training risk ratio at least 2, validation at least 1.5, at least 30 cases). None has had a deep-dive check yet.</p>
+    <div class="tablewrap wrapname"><table id="candTable"></table></div>
+    <p class="src">results/stories/story_log.csv · "Recommended" marks the suggested shortlist; the team makes the final choice.</p>
+  </div>
   <div class="panel">
     <h3>Read these with care</h3>
     <p class="note">The difference is on the relative scale. In percentage points the gap in older adults is as large or larger: a stroke adds 22.7 points at ages 18–39 and 24.4 points at 65 and over. The survey cannot show which came first.</p>
@@ -382,24 +399,58 @@ const DATA = {
       profile:[["Diabetes",12.4,40.2],["Difficulty walking",14.6,42.7],["Fair or poor health",16.3,46.7]],
       text:"Among people who reported kidney disease, 40.2% also reported diabetes, against 12.4% of people without it. 63.6% were 65 or older (against 35.0%), and they reported more bad physical-health days (mean 10.0 against 4.0)."}
   },
-  // [name, n aged 18–39, young with, young others, old with, old others]
+  // [name, n aged 18–39 with the factor, young with %, young others %, old (65+) with %, old others %, validation young with %]
+  // Rates kept to 3 decimals so the risk ratios and points computed on the page match the CSV; shown to 1 decimal.
   factors: [
-    ["Had a stroke",514,23.7,1.0,39.8,15.4],
-    ["Kidney disease",817,9.1,1.1,34.1,15.7],
-    ["All teeth removed",451,8.4,1.1,27.4,16.0],
-    ["Poor general health",1247,8.3,1.0,42.7,15.7],
-    ["COPD",1549,7.6,1.0,31.8,15.1],
-    ["Sleeps 4 hours or less",3055,4.6,1.0,26.7,16.9],
-    ["Smokes every day",5091,3.5,1.0,22.0,17.0],
-    ["Depressive disorder",18464,2.1,0.8,22.1,16.3]
+    ["Had a stroke",514,23.735,0.996,39.752,15.362,24.107],
+    ["All teeth removed (vs none)",451,8.426,0.785,27.403,12.286,8.989],
+    ["Kidney disease",817,9.058,1.075,34.122,15.714,7.237],
+    ["Poor general health",1247,8.34,1.044,42.663,15.694,6.464],
+    ["Difficulty dressing or bathing",993,8.056,1.046,33.119,16.467,7.843],
+    ["COPD",1549,7.553,1.03,31.8495,15.114,8.333],
+    ["Difficulty walking",2464,6.494,0.953,27.751,13.699,7.75],
+    ["6+ teeth removed, not all (vs none)",1699,4.826,0.785,23.429,12.286,5.177],
+    ["Diabetes",1810,5.691,1.052,27.037,14.583,8.122],
+    ["Blind or vision difficulty",2311,5.106,1.02,27.827,16.471,4.673],
+    ["Arthritis",5431,4.309,0.91,20.18,13.835,4.252],
+    ["Fair or poor general health",8028,3.799,0.839,33.233,12.784,4.152]
   ],
-  // [title, training OR 18–39, training OR 65+, validation OR 18–39, validation OR 65+]
+  // overall: [label, training rate %, CI low, CI high, validation rate %]
+  // rows: [factor, women rate %, women risk ratio, men rate %, men risk ratio, validation RR women, validation RR men]
+  sexUnder40: {
+    overall: [["Women",1.07,0.97,1.18,1.12],["Men",1.27,1.16,1.39,1.13]],
+    rows: [
+      ["Skin cancer",4.1,3.94,9.6,7.81,1.61,5.81],
+      ["Drank alcohol (past 30 days)",0.8,0.55,1.2,0.84,0.54,0.78],
+      ["Fair or poor general health",3.7,5.33,3.9,4.01,4.85,6.38],
+      ["BMI 40 or more",2.1,2.30,2.2,1.79,1.16,3.40],
+      ["Poor general health",8.5,9.10,8.2,7.15,6.72,5.80]
+    ]
+  },
+  // [title, training OR 18–39, training OR 65+, validation OR 18–39, validation OR 65+, deep-dive verdict (holds | partly | small), one-line reason (Mantel–Haenszel adjusted risk ratios, ages 18–39), recommended]
   stories: [
-    ["Stroke",17.2,2.54,20.1,2.52],
-    ["Kidney disease",4.86,1.76,4.43,1.77],
-    ["All teeth removed",3.94,1.30,5.54,1.30],
-    ["Sleeping 4 hours or less",3.04,1.11,2.84,1.28],
-    ["Smoking every day",2.64,1.06,3.50,0.97]
+    ["Stroke",17.2,2.54,20.1,2.52,"holds","Smoking-adjusted risk ratio 17.2× (crude 23.8×); 18.1× after diabetes and 24.2× after sex. Confirmed on validation",true],
+    ["Kidney disease",4.86,1.76,4.43,1.77,"holds","Diabetes-adjusted risk ratio 6.1× (crude 8.4×); 7.1× after smoking and 8.6× after sex. Confirmed on validation",true],
+    ["All teeth removed",3.94,1.30,5.54,1.30,"partly","Smoking-adjusted risk ratio 4.1× (crude 7.5×): young adults with no teeth smoke much more often, so smoking explains part of this link. Validation too small to check",true],
+    ["Sleeping 4 hours or less",3.04,1.11,2.84,1.28,"holds","Smoking-adjusted risk ratio 3.7× (crude 4.5×); 4.1× after diabetes and 4.5× after sex. Confirmed on validation",true],
+    ["Smoking every day",2.64,1.06,3.50,0.97,"holds","General-health-adjusted risk ratio 2.8× (crude 3.6×); 3.3× after diabetes and 3.6× after sex. Confirmed on validation",true]
+  ],
+  // story-log rows with verdict keep or needs check, other than the five above: [story, RR 18–39 training, RR validation, points, verdict, recommended]
+  candidates: [
+    ["Poor general health",8.0,6.3,7.3,"needs check",true],
+    ["Difficulty dressing or bathing",7.7,7.8,7.0,"needs check",false],
+    ["COPD",7.3,8.9,6.5,"needs check",false],
+    ["Difficulty walking",6.8,9.2,5.5,"needs check",false],
+    ["6+ teeth removed, not all (vs none)",6.1,6.7,4.0,"needs check",false],
+    ["Diabetes",5.4,8.6,4.6,"needs check",false],
+    ["Blind or vision difficulty",5.0,4.7,4.1,"needs check",false],
+    ["Arthritis",4.7,4.9,3.4,"needs check",false],
+    ["Fair or poor general health",4.5,5.6,3.0,"needs check",false],
+    ["Deaf or hard of hearing",4.5,7.4,3.7,"needs check",false],
+    ["Difficulty with errands",4.0,3.9,2.9,"needs check",false],
+    ["Difficulty concentrating",3.0,3.7,1.8,"needs check",false],
+    ["Depressive disorder",2.5,2.8,1.3,"needs check",false],
+    ["Asthma",2.5,2.7,1.4,"needs check",false]
   ],
   // [model, AP, ROC-AUC, threshold, precision, recall, F1, found, false alarms, accuracy %, selected]
   models: [
@@ -521,7 +572,7 @@ function drawFactor(){
   $("yaOthH").textContent  = `Of 100 other people ${band}`;
   later(()=>{ people("yaWith", w); people("yaOth", o); });
   count($("yaWithN"), w, 1); count($("yaOthN"), o, 1);
-  $("yaText").textContent = `${name}: ${fmt(n)} adults aged 18–39 in the training split. At ${young?"ages 18–39":"65 and over"} the rate is ${w}% against ${o}% for others the same age (${(w/o).toFixed(1)} times, +${(w-o).toFixed(1)} points).`;
+  $("yaText").textContent = `${name}: ${fmt(n)} adults aged 18–39 in the training split. At ${young?"ages 18–39":"65 and over"} the rate is ${w.toFixed(1)}% against ${o.toFixed(1)}% for others the same age (${(w/o).toFixed(1)} times, +${(w-o).toFixed(1)} points).`;
   const rel = state.scale==="rel", vy = rel? yw/yo : yw-yo, vo = rel? ow/oo : ow-oo, max = rel? 25 : 30;
   later(()=>{ $("gapY").style.width = Math.min(100,vy/max*100)+"%"; $("gapO").style.width = Math.min(100,vo/max*100)+"%"; });
   count($("gapYv"), vy, 1, rel?"×":" pts"); count($("gapOv"), vo, 1, rel?"×":" pts");
@@ -535,17 +586,29 @@ try{ const s = +localStorage.getItem("hd-factor"); if(DATA.factors[s]) state.fac
 chips("facChips", DATA.factors.map(f=>f[0]), state.fac, i=>{ state.fac=i; drawFactor(); });
 seg("bandSeg","b", v=>{ state.band=v; drawFactor(); });
 seg("scaleSeg","s", v=>{ state.scale=v; drawFactor(); });
-table("yaTable", ["Factor","People (18–39)","Rate with","Rate of others","Risk ratio","Points"],
-  DATA.factors.map(f=>[f[0],fmt(f[1]),f[2].toFixed(1)+"%",f[3].toFixed(1)+"%",(f[2]/f[3]).toFixed(1)+"×","+"+(f[2]-f[3]).toFixed(1)]));
+table("yaTable", ["Factor","People (18–39)","Rate with","Rate of others","Risk ratio","Points","Validation rate (18–39)"],
+  DATA.factors.map(f=>[f[0],fmt(f[1]),f[2].toFixed(1)+"%",f[3].toFixed(1)+"%",(f[2]/f[3]).toFixed(1)+"×","+"+(f[2]-f[3]).toFixed(1),f[6].toFixed(1)+"%"]));
+{ const sx = DATA.sexUnder40, [w,m] = sx.overall;
+  $("sexOverall").innerHTML = sx.overall.map(([l,r,lo,hi,v])=>
+    `<div><h3>${l} aged 18–39</h3><div class="big">${r.toFixed(2)}<small>% report heart disease</small></div><p class="note">95% CI ${lo.toFixed(2)}–${hi.toFixed(2)}% · validation ${v.toFixed(2)}%</p></div>`).join("");
+  $("sexText").textContent = `In training, men under 40 report heart disease slightly more often than women (${m[1].toFixed(2)}% against ${w[1].toFixed(2)}%), but on validation the rates are the same (${m[4].toFixed(2)}% against ${w[4].toFixed(2)}%), so there is no clear sex difference at this age.`;
+  table("sexTable", ["Factor","Women: rate with","Women: risk ratio","Men: rate with","Men: risk ratio","Validation risk ratio (women / men)"],
+    sx.rows.map(r=>[r[0],r[1].toFixed(1)+"%",r[2].toFixed(2)+"×",r[3].toFixed(1)+"%",r[4].toFixed(2)+"×",r[5].toFixed(2)+"× / "+r[6].toFixed(2)+"×"]));
+}
 
 /* ---------- Stories ---------- */
+const VERDICT = {holds:["ok","Holds"], partly:["todo","Partly explained"], small:["na","Too small to check"]};
+const recTag = r => r ? '<span class="pill rec">Recommended</span>' : "";
 $("cards").innerHTML = DATA.stories.map(s=>
-  `<div class="card"><h3>${s[0]}</h3>
+  `<div class="card"><h3>${s[0]}${recTag(s[7])}</h3>
      <div><div class="big"><span class="sy"></span></div><div class="note">the odds of heart disease at ages 18–39, compared with others the same age</div></div>
      <div class="lol"><span>18–39</span><span class="rail"><span class="stem"></span><span class="dot"></span></span><b class="ly"></b></div>
      <div class="lol old"><span>65+</span><span class="rail"><span class="stem"></span><span class="dot"></span></span><b class="lo"></b></div>
-     <p><span class="pill ok">Confirmed</span> <span class="note">holds on both splits</span></p></div>`).join("") +
-  `<div class="card todo"><h3>Deep-dive checks</h3><p>Does each story hold within smokers and non-smokers, by sex, and by diabetes status?</p><p><span class="pill todo">To be added</span></p></div>`;
+     <p><span class="pill ok">Confirmed</span> <span class="note">holds on both splits</span></p>
+     <p><span class="pill ${VERDICT[s[5]][0]}">${VERDICT[s[5]][1]}</span> <span class="note">Deep dive (ages 18–39, training): ${s[6]}</span></p></div>`).join("");
+table("candTable", ["Story","Risk ratio 18–39 (training / validation)","Points","Verdict"],
+  DATA.candidates.map(c=>[c[0]+recTag(c[5]), c[1].toFixed(1)+"× / "+c[2].toFixed(1)+"×", "+"+c[3].toFixed(1),
+    c[4]==="keep" ? '<span class="pill ok">Keep</span>' : '<span class="pill todo">Needs check</span>']));
 function drawStories(){
   const pos = v => Math.max(0, Math.log(Math.max(v,1))/Math.log(25))*100+"%", k = state.split==="t" ? 1 : 3;
   [...$("cards").querySelectorAll(".card:not(.todo)")].forEach((c,i)=>{ const s = DATA.stories[i], y = s[k], o = s[k+1];
