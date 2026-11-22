@@ -269,3 +269,30 @@ All entries in this section were recorded before the test split was opened.
     test (no call to load_test_split); it reproduced the saved validation metrics, the
     validation importance ranking and the validation story ratios exactly.
     preregistration.json SHA-256: ea9faf4fc49f57c4a4f9183aa25e5578f341291b4ec8d1c1975193953feaefef
+
+## Test results (Member 3, 22 Nov 2026)
+
+30. Test results (22 Nov 2026). The test split was opened once, through load_test_split
+    (results/test/access_log.txt: one read, 2026-11-22T19:17:15Z), after the plan was
+    committed (3d85d49). notebooks/07_test_evaluation.ipynb ran top to bottom once, with
+    no errors and no re-runs (1 run). Model hashes, the preregistration hash, the row count
+    (66,015; 5,962 cases) and the duplicate-group check all passed.
+    - Logistic regression (threshold 0.2155): AP 0.357 (95% CI 0.345-0.370; validation
+      0.361, 5-fold CV range 0.354-0.378), ROC-AUC 0.843 (0.839-0.848), Brier 0.0685,
+      precision 0.355 (0.344-0.366), recall 0.461 (0.447-0.474), specificity 0.917,
+      F1 0.401 (0.390-0.411), accuracy 0.876, flag rate 11.7%. Confusion: 2,748 of 5,962
+      cases found, 3,214 missed, 4,996 false alarms, 55,057 correctly not flagged.
+    - Baseline (predict no): AP 0.090, accuracy 0.910, recall 0. LR - baseline AP difference
+      0.267 (0.255-0.279).
+    - Subgroups (no group below 30 cases): recall is much lower at ages 18-39 (0.017;
+      3 of 177 cases) and for missing age (0.136), lower for women (0.363 vs 0.530 for men)
+      and for Black (0.368) and Hispanic (0.381) respondents than for White respondents
+      (0.476); precision is lowest for Black respondents (0.277). The same pattern was
+      present on validation.
+    - Leading predictors: replicates (4 of 5). Test top 5: AgeCategory, GeneralHealth, Sex,
+      HadStroke, HadDiabetes; HadKidneyDisease is 6th. Spearman rho 0.61 over 34 features.
+    - Stories: stroke, kidney disease, sleeps 4 hours or less, smokes every day and poor
+      general health replicate on test (18-39 prevalence ratio CI above 1, every adjusted
+      CI above 1, 18-39 ratio above 65+). All teeth removed: too few cases on test
+      (6 cases with the factor at 18-39).
+    No model, setting, threshold or analysis was changed after the test split was opened.

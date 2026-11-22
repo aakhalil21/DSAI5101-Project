@@ -41,6 +41,18 @@ For a primary model, call `src.preprocessing.make_preprocessor(training_frame)` 
 
 The maintained notebook is `notebooks/02_data_preparation.ipynb`. The original is preserved byte for byte as `notebooks/archive/02_data_preparation_original.ipynb` for comparison; its old path references are historical and should not be run as the active workflow. See [decision log](docs/decision_log.md) and [data dictionary](docs/data_dictionary.csv). The proposal and the EDA summary report are in `Reports/`.
 
+## Final test evaluation (run once)
+
+The test split is used once, for the selected model (logistic regression) and the predict-no baseline only (decision log 28). The plan was fixed and committed before the split was opened, in `results/test/preregistration.json` (its SHA-256 is in decision log 29); the results are in decision log 30.
+
+To reproduce it, use the **saved** models, not refitted ones:
+
+1. Generate the splits with `py src/prepare_data.py` (see above). `models/*.joblib` are not in Git (the random forest is over 50 MB); recreate them by running `notebooks/04_modelling.ipynb`, whose section 20 saves them, or copy them from the team's storage.
+2. Check that `models/logreg.joblib` and `models/baseline.joblib` have the SHA-256 values in `models/manifest.json` (also listed in `preregistration.json`). The notebook stops if they differ.
+3. Run `py -m jupyter nbconvert --to notebook --execute --inplace notebooks/07_test_evaluation.ipynb`. It reads the test split only through `load_test_split(...)` in `src/modelling.py`, which appends a timestamped line to `results/test/access_log.txt`, checks the 66,015 rows and that no duplicate group is shared with training or validation, and writes the tables in `results/test/` and figures `t01`–`t06` in `results/figures/`.
+
+Any further run of the test notebook is recorded in `access_log.txt` and must be reported. No model, threshold or analysis may be changed on the basis of the test results.
+
 ## EDA outputs
 
 `notebooks/03_eda.ipynb` uses paths relative to `notebooks/`; `py -m jupyter nbconvert --to notebook --execute --inplace notebooks/03_eda.ipynb` runs it there from the repository root. It reads only the observed training split and writes tables to `results/tables/` and figures to `results/figures/`. `results/output_manifest.csv` lists each output with its generating cell.

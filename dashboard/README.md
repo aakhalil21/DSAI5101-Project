@@ -34,14 +34,20 @@ Where each part of `DATA` comes from:
 | `selection` (Models tab) | `results/modelling/validation_metrics_three_models.csv`, `average_precision` for gradient boosting and logistic regression; the statement is decision log entry 21 as amended by entry 28 (the test split is used for logistic regression and the baseline only; gradient boosting and random forest stay on cross-validation and validation) |
 | `cv` (Models tab) | `results/modelling/cv_training_summary.csv`, rows with `metric` = average_precision: `mean`, `sd`, `n_folds`, `min`, `max`; the last value is the validation AP from `validation_metrics_three_models.csv` |
 | `deploy` (Models tab, "After deployment") | `docs/monitoring_plan.md`, summarised in 4 bullets |
+| `test.metrics` (Models tab, "Final test results") | `results/test/test_metrics.csv`: for AP, ROC-AUC, precision, recall, F1 and accuracy, logistic regression's `test`, `test_ci_low`, `test_ci_high`, `validation`, `cv_min`, `cv_max`, and the baseline's `test` (95% bootstrap intervals, 2,000 resamples by duplicate group) |
+| `test.apDiff` (Models tab) | `results/test/test_metrics.csv`, row `LR - baseline`, `average_precision`: `test`, `test_ci_low`, `test_ci_high` |
+| `test.confusion` (Models tab) | `results/test/test_confusion.csv`, split = test, logistic regression: `cases`, `tp` (found), `fn` (missed), `alerts`, `fp` (false alarms), `fp + tn` (people without heart disease), `tn` |
+| `test.subgroups` (Models tab) | `results/test/test_subgroups.csv`: `grouping`, `group`, `n`, `positives`, found = `recall` × `positives` (rounded), `recall` with its CI, `precision` |
+| `ranks` (Leading predictors tab, "Validation rank" and "Test rank") | `results/test/test_importance.csv`: `validation_rank` and `test_rank` (logistic regression, permutation importance with the same settings on both splits) |
+| `stories` (Stories tab, test pill and "Test check" line), `candidates` (Poor general health, "Test check" column) | `results/test/test_stories.csv`: `verdict` (replicates on test / does not replicate / too few cases on test, by the pre-registered criteria), `pr_18_39` with its CI, `young_cases_with`, the smallest `adj_*` ratio and its variable, and `pr_65plus` |
 
 **`risk_ratio` columns hold prevalence ratios.** The data is cross-sectional (who reports heart disease now, not future risk), so every ratio of two rates in `results/stories/` is a prevalence ratio. The column names were kept so that nothing that reads them breaks. The same applies to `risk_ratio_valid`, `crude_rr` and `adjusted_rr`.
 
 **Exploratory status.** The young-adult stories were found by searching many factors, and the validation split was used both to filter and to check them. The dashboard labels them "Exploratory". Only the test split is untouched.
 
-## Placeholders still to fill
+## Test results
 
-- **Final test results** (Models tab): logistic regression vs the predict-no baseline on the test split, filled from `results/test/` after the one-time run of `notebooks/07_test_evaluation.ipynb` (plan: `results/test/preregistration.json`, decision log 28–29). Gradient boosting and random forest are not evaluated on test.
+The Models tab shows the one-time test evaluation of logistic regression against the predict-no baseline (`notebooks/07_test_evaluation.ipynb`, plan in `results/test/preregistration.json`, decision log 28–30). Gradient boosting and random forest are not evaluated on test.
 
 ## Note
 

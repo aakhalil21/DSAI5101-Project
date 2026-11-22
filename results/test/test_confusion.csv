@@ -1,0 +1,5 @@
+split,model,threshold,n,cases,tp,fp,fn,tn,alerts
+test,Logistic regression,0.2154710363672758,66015,5962,2748,4996,3214,55057,7744
+test,Baseline (predict no),0.5,66015,5962,0,0,5962,60053,0
+validation,Logistic regression,0.2154710363672758,66016,5963,2792,4894,3171,55159,7686
+validation,Baseline (predict no),0.5,66016,5963,0,0,5963,60053,0
