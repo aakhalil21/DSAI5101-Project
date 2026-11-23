@@ -39,7 +39,7 @@ Where each part of `DATA` comes from:
 | `test.confusion` (Models tab) | `results/test/test_confusion.csv`, split = test, logistic regression: `cases`, `tp` (found), `fn` (missed), `alerts`, `fp` (false alarms), `fp + tn` (people without heart disease), `tn` |
 | `test.subgroups` (Models tab) | `results/test/test_subgroups.csv`: `grouping`, `group`, `n`, `positives`, found = `recall` × `positives` (rounded), `recall` with its CI, `precision` |
 | `ranks` (Leading predictors tab, "Validation rank" and "Test rank") | `results/test/test_importance.csv`: `validation_rank` and `test_rank` (logistic regression, permutation importance with the same settings on both splits) |
-| `stories` (Stories tab, test pill and "Test check" line), `candidates` (Poor general health, "Test check" column) | `results/test/test_stories.csv`: `verdict` (replicates on test / does not replicate / too few cases on test, by the pre-registered criteria), `pr_18_39` with its CI, `young_cases_with`, the smallest `adj_*` ratio and its variable, and `pr_65plus` |
+| `stories` (Stories tab, test pill and "Test check" line), `candidates` (Poor general health, "Test check" column) | `results/test/test_stories.csv`: `verdict` (replicates on test / does not replicate / too few cases on test, by the pre-registered criteria; the page shows "replicates on test" as "Met replication criteria on test"), `pr_18_39` with its CI, `young_cases_with`, the smallest `adj_*` ratio and its variable, and `pr_65plus` |
 
 **`risk_ratio` columns hold prevalence ratios.** The data is cross-sectional (who reports heart disease now, not future risk), so every ratio of two rates in `results/stories/` is a prevalence ratio. The column names were kept so that nothing that reads them breaks. The same applies to `risk_ratio_valid`, `crude_rr` and `adjusted_rr`.
 
@@ -47,7 +47,7 @@ Where each part of `DATA` comes from:
 
 ## Test results
 
-The Models tab shows the one-time test evaluation of logistic regression against the predict-no baseline (`notebooks/07_test_evaluation.ipynb`, plan in `results/test/preregistration.json`, decision log 28–30). Gradient boosting and random forest are not evaluated on test.
+The Models tab shows the one-time test evaluation of logistic regression against the predict-no baseline (`notebooks/07_test_evaluation.ipynb`, plan in `results/test/preregistration.json`, decision log 28–30). Gradient boosting and random forest are not evaluated on test. The Stories tab shows which locked stories met our predefined replication criteria on test. The young-versus-older comparison uses point estimates of the two prevalence ratios; the difference between them was not formally tested.
 
 ## Note
 

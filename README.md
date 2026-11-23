@@ -43,11 +43,11 @@ The maintained notebook is `notebooks/02_data_preparation.ipynb`. The original i
 
 ## Final test evaluation (run once)
 
-The test split is used once, for the selected model (logistic regression) and the predict-no baseline only (decision log 28). The plan was fixed and committed before the split was opened, in `results/test/preregistration.json` (its SHA-256 is in decision log 29); the results are in decision log 30.
+The test split is used once, for the selected model (logistic regression) and the predict-no baseline only (decision log 28). The plan was fixed and committed before the split was opened, in `results/test/preregistration.json` (its SHA-256 is in decision log 29); the results are in decision log 30 and its limitations in decision log 31. Decision log 30 lists which results met our predefined replication criteria. The young-versus-older comparison uses point estimates of the two prevalence ratios; the difference between them was not formally tested. The calibration plot suggests reasonably good average agreement within this held-out survey sample; this does not establish individual or subgroup calibration.
 
 To reproduce it, use the **saved** models, not refitted ones:
 
-1. Generate the splits with `py src/prepare_data.py` (see above). `models/*.joblib` are not in Git (the random forest is over 50 MB); recreate them by running `notebooks/04_modelling.ipynb`, whose section 20 saves them, or copy them from the team's storage.
+1. Generate the splits with `py src/prepare_data.py` (see above). The two models used on test, `models/logreg.joblib` and `models/baseline.joblib`, are in the repository. `random_forest.joblib` and `grad_boost.joblib` are excluded for size; they can be rebuilt by running `notebooks/04_modelling.ipynb` (section 20 saves them), but they are not used on test.
 2. Check that `models/logreg.joblib` and `models/baseline.joblib` have the SHA-256 values in `models/manifest.json` (also listed in `preregistration.json`). The notebook stops if they differ.
 3. Run `py -m jupyter nbconvert --to notebook --execute --inplace notebooks/07_test_evaluation.ipynb`. It reads the test split only through `load_test_split(...)` in `src/modelling.py`, which appends a timestamped line to `results/test/access_log.txt`, checks the 66,015 rows and that no duplicate group is shared with training or validation, and writes the tables in `results/test/` and figures `t01`–`t06` in `results/figures/`.
 

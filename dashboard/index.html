@@ -299,7 +299,7 @@ footer{color:var(--muted);font-size:12.5px;padding:0 0 28px}
 <section class="view" id="v-stories">
   <h2>Five warning signs that are relatively stronger in young adults</h2>
   <p class="lede">Each story was found on the training split, after adjusting for sex, general health, diabetes and smoking, and is also observed in validation.</p>
-  <p class="note"><span class="pill na">Exploratory</span> The stories were found by searching among many factors, and the validation split was used both to filter candidates and to check the stories, so this is not independent confirmation. The six locked stories were then checked once on the test split, with criteria fixed in advance (Test check line on each card).</p>
+  <p class="note"><span class="pill na">Exploratory</span> The stories were found by searching among many factors, and the validation split was used both to filter candidates and to check the stories, so this is not independent confirmation. The six locked stories were then checked once on the test split, with criteria fixed in advance; the Test check line on each card shows whether the story met our predefined replication criteria. The young-versus-older comparison uses point estimates of the two prevalence ratios; the difference between them was not formally tested.</p>
   <div class="row">
     <span class="seg" id="splitSeg" role="group" aria-label="Data split">
       <button type="button" data-p="t" aria-pressed="true">Training</button><button type="button" data-p="v" aria-pressed="false">Validation</button>
@@ -665,6 +665,8 @@ table("yaTable", ["Factor","People (18–39)","Rate with","Rate of others","Prev
 
 /* ---------- Stories ---------- */
 const testPill = v => v==="replicates on test" ? "ok" : v==="does not replicate" ? "todo" : "na";
+// display label for the test_stories.csv verdict (the DATA strings stay as in the CSV)
+const testLabel = v => v==="replicates on test" ? "Met replication criteria on test" : v[0].toUpperCase() + v.slice(1);
 const verdictPill = v => [v.startsWith("holds") ? "ok" : v.startsWith("weakened") ? "todo" : "na", v[0].toUpperCase() + v.slice(1)];
 const recTag = r => r ? '<span class="pill rec">Recommended</span>' : "";
 $("cards").innerHTML = DATA.stories.map(s=>
@@ -674,11 +676,11 @@ $("cards").innerHTML = DATA.stories.map(s=>
      <div class="lol old"><span>65+</span><span class="rail"><span class="stem"></span><span class="dot"></span></span><b class="lo"></b></div>
      <p><span class="pill ok">Also observed in validation</span> <span class="note">same age ordering on the validation split</span></p>
      <p><span class="pill ${verdictPill(s[5])[0]}">${verdictPill(s[5])[1]}</span> <span class="note">Deep dive (ages 18–39, training): ${s[6]}</span></p>
-     <p><span class="pill ${testPill(s[8])}">${s[8][0].toUpperCase()+s[8].slice(1)}</span> <span class="note">Test check: ${s[9]}</span></p></div>`).join("");
+     <p><span class="pill ${testPill(s[8])}">${testLabel(s[8])}</span> <span class="note">Test check: ${s[9]}</span></p></div>`).join("");
 table("candTable", ["Story","Prevalence ratio 18–39 (training / validation)","Points","Verdict","Test check"],
   DATA.candidates.map(c=>[c[0]+recTag(c[5]), c[1].toFixed(1)+"× / "+c[2].toFixed(1)+"×", "+"+c[3].toFixed(1),
     c[4]==="keep" ? '<span class="pill ok">Keep</span>' : '<span class="pill todo">Needs check</span>',
-    c[6] ? `<span class="pill ${testPill(c[6])}" title="${c[7]}">${c[6][0].toUpperCase()+c[6].slice(1)}</span>` : '<span class="note">not on the locked list</span>']));
+    c[6] ? `<span class="pill ${testPill(c[6])}" title="${c[7]}">${testLabel(c[6])}</span>` : '<span class="note">not on the locked list</span>']));
 function drawStories(){
   const pos = v => Math.max(0, Math.log(Math.max(v,1))/Math.log(25))*100+"%", k = state.split==="t" ? 1 : 3;
   [...$("cards").querySelectorAll(".card:not(.todo)")].forEach((c,i)=>{ const s = DATA.stories[i], y = s[k], o = s[k+1];

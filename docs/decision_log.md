@@ -289,10 +289,24 @@ All entries in this section were recorded before the test split was opened.
       and for Black (0.368) and Hispanic (0.381) respondents than for White respondents
       (0.476); precision is lowest for Black respondents (0.277). The same pattern was
       present on validation.
-    - Leading predictors: replicates (4 of 5). Test top 5: AgeCategory, GeneralHealth, Sex,
+    - Leading predictors: met our predefined replication criteria (4 of 5). Test top 5: AgeCategory, GeneralHealth, Sex,
       HadStroke, HadDiabetes; HadKidneyDisease is 6th. Spearman rho 0.61 over 34 features.
     - Stories: stroke, kidney disease, sleeps 4 hours or less, smokes every day and poor
-      general health replicate on test (18-39 prevalence ratio CI above 1, every adjusted
-      CI above 1, 18-39 ratio above 65+). All teeth removed: too few cases on test
-      (6 cases with the factor at 18-39).
+      general health met our predefined replication criteria on test (18-39 prevalence
+      ratio CI above 1, every adjusted CI above 1, 18-39 ratio above 65+). All teeth
+      removed: too few cases on test (6 cases with the factor at 18-39). The
+      young-versus-older comparison uses point estimates of the two prevalence ratios; the
+      difference between them was not formally tested.
     No model, setting, threshold or analysis was changed after the test split was opened.
+
+31. Limitations of the test evaluation (23 Nov 2026).
+    - The access log records one call to the test loader; the git history (plan committed
+      in 3d85d49 before the logged read) supports, but cannot by itself prove, the full
+      history of test access.
+    - The young-versus-older comparison in the story criteria uses point estimates of the
+      two prevalence ratios; the difference between them was not formally tested.
+    - The calibration plot suggests reasonably good average agreement within this held-out
+      survey sample; this does not establish individual or subgroup calibration.
+    - models/logreg.joblib and models/baseline.joblib (the two models used on test) are
+      tracked in Git; random_forest.joblib and grad_boost.joblib are excluded for size and
+      can be rebuilt from notebooks/04_modelling.ipynb (they were not used on test).
