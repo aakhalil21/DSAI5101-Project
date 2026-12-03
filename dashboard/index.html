@@ -342,6 +342,7 @@ footer{color:var(--muted);font-size:12.5px;padding:0 0 28px}
         <div><div class="big" style="font-size:30px" id="thrAcc"></div><div class="note">accuracy</div></div>
       </div>
       <p class="note" id="thrText"></p>
+      <p class="src">Validation split, 66,016 respondents (about 90 cases per 1,000). The right threshold depends on the cost of a follow-up contact against the cost of a missed case: a decision for the user, not the model.</p>
     </div>
   </div>
   <div class="panel">
@@ -380,7 +381,7 @@ footer{color:var(--muted);font-size:12.5px;padding:0 0 28px}
 </section>
 
 </div></main>
-<footer><div class="wrap">Data: CDC BRFSS 2022 (Kaggle version). Code and tables: aakhalil21/DSAI5101-Project.</div></footer>
+<footer><div class="wrap">Data: CDC BRFSS 2022 (Kaggle version). Code and tables: aakhalil21/DSAI5101-Project. Full write-up: reports/DSAI5101_Final_Report.pdf.</div></footer>
 
 <script>
 /* ===== EDIT CONTENT HERE: every number on the page comes from this object ===== */
@@ -534,9 +535,12 @@ const DATA = {
   ],
   // [label, found, false alarms, accuracy %, sentence]
   thresholds: [
-    ["Chosen: 0.215",2792,4894,87.8,"The chosen threshold finds almost half of the cases."],
-    ["Default: 0.5",720,615,91.1,"The default threshold is more accurate and misses 88% of the cases."],
-    ["Baseline: always no",0,0,91.0,"Predicting no for everyone is 91% accurate and finds nobody."]
+    ["0.50 (default)",720,615,91.1,"Per 1,000 respondents: 20 flagged, 11 cases found, 79 missed. As accurate as saying no to everyone, but it misses 88% of cases."],
+    ["0.30",1935,2597,90.0,"Per 1,000 respondents: 69 flagged, 29 cases found, 61 missed. Suits a small budget where each follow-up contact is costly."],
+    ["0.2155 (chosen)",2792,4894,87.8,"Per 1,000 respondents: 116 flagged, 42 cases found and 74 false alarms, 48 missed. The balance point (best F1), chosen on validation and frozen before the test."],
+    ["0.10",4448,13557,77.2,"Per 1,000 respondents: 273 flagged, 67 cases found, 23 missed, about three false alarms per case found. Suits screening where a missed case is the worse error."],
+    ["0.05",5375,24223,62.4,"Per 1,000 respondents: 448 flagged, 81 cases found, 9 missed, about 4.5 false alarms per case found."],
+    ["Always no",0,0,91.0,"Predicting no for everyone is 91% accurate and finds nobody."]
   ]
 };
 /* ============================================================================ */
@@ -544,7 +548,7 @@ const DATA = {
 const $ = id => document.getElementById(id);
 const fmt = (n,d=0) => n.toLocaleString("en-US",{minimumFractionDigits:d,maximumFractionDigits:d});
 const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
-const state = {age:0, or:"Age", fac:0, band:"y", scale:"rel", split:"t", met:"ap", thr:0};
+const state = {age:0, or:"Age", fac:0, band:"y", scale:"rel", split:"t", met:"ap", thr:2};
 
 function count(el, to, d=0, suffix=""){
   const from = parseFloat(el.dataset.v || 0); el.dataset.v = to;
@@ -705,12 +709,12 @@ function drawThr(){
   count($("thrF"), found); count($("thrA"), alarms); count($("thrAcc"), acc, 1, "%");
   $("thrText").textContent = text;
 }
-chips("thrChips", DATA.thresholds.map(t=>t[0]), 0, i=>{ state.thr=i; drawThr(); });
+chips("thrChips", DATA.thresholds.map(t=>t[0]), 2, i=>{ state.thr=i; drawThr(); });
 table("modelTable", ["Model","AP","ROC-AUC","Threshold","Precision","Recall","F1","Cases found","False alarms","Accuracy"],
   DATA.models.map(m=>[m[0]+(m[10]?" (primary)":""),m[1].toFixed(3),m[2].toFixed(3),m[3],m[4].toFixed(3),m[5].toFixed(3),m[6].toFixed(3),fmt(m[7]),fmt(m[8]),m[9].toFixed(1)+"%"]),
   DATA.models.findIndex(m=>m[10]));
 { const s = DATA.selection;
-  $("selText").textContent = `Gradient boosting achieved the highest validation average precision (AP ${s.gbAP.toFixed(3)} against ${s.lrAP.toFixed(3)} for logistic regression). Logistic regression is kept as the primary model for its interpretability and similar observed performance. This choice was recorded before the test split was opened. Following instructor guidance, the test split is used once, for logistic regression and the predict-no baseline only; gradient boosting and random forest are compared on cross-validation and validation only.`; }
+  $("selText").textContent = `Gradient boosting had higher average precision than logistic regression in all five training folds (by 0.0004 to 0.0051) and on validation (AP ${s.gbAP.toFixed(3)} against ${s.lrAP.toFixed(3)}, a difference of 0.0038). The folds share training data, so they are not independent replications. Logistic regression was chosen for interpretability, before the test split was opened: each answer has one readable direction and size. Following instructor guidance, the test split is used once, for logistic regression and the predict-no baseline only; gradient boosting and random forest are compared on cross-validation and validation only.`; }
 { const vary = DATA.cv.filter(r=>r[5]>r[4]), lo = Math.min(...vary.map(r=>r[4])), hi = Math.max(...vary.map(r=>r[5])), x = v => (v-lo)/(hi-lo)*100;
   table("cvTable", ["Model","AP mean ± SD (5 folds)","Fold range","","Validation AP"],
     DATA.cv.map(([m,mean,sd,_,min,max,val])=>[m, mean.toFixed(3)+" ± "+sd.toFixed(3), min.toFixed(3)+"–"+max.toFixed(3),

@@ -18,7 +18,7 @@ Where each part of `DATA` comes from:
 | `tiles` (9.03%), `ageRates` | Training split (`data/processed/observed/training.csv`), heart disease rate overall and by age band |
 | `tiles` (34 predictors) | 38 predictors minus ChestScan, PneumoVaxEver, height and weight (`results/modelling/frozen_settings.json`) |
 | `tiles` (AP 0.361, baseline 0.090), `models`, `metrics`, `totalCases` | `results/modelling/validation_metrics_three_models.csv`; the tile's AP is the primary model's (logistic regression) |
-| `thresholds` | `results/modelling/validation_metrics.csv` (default 0.5 and chosen threshold rows for logistic regression) |
+| `thresholds` | Logistic regression on the validation split at thresholds 0.50, 0.30, 0.2155 (chosen), 0.10 and 0.05: cases found and false alarms, accuracy, and the same counts per 1,000 respondents (as in Table IV of the final report); predict-no baseline from `validation_metrics_three_models.csv` |
 | `importance` | `results/modelling/predictor_importance.csv`, logistic regression, seed 42 |
 | `agreement` | `results/modelling/predictor_importance.csv`, rank 1–5 for each model |
 | `oddsRatios` | `results/modelling/odds_ratios.csv`. These come from a **separate unpenalised logistic regression** with reference categories, fitted on the training split for interpretation (decision log 17 and 22). They are not the coefficients of the selected predictive pipeline (penalised, C = 0.1, standardised inputs) |
@@ -31,7 +31,7 @@ Where each part of `DATA` comes from:
 | `stories` (odds ratios) | `results/stories/age_interactions.csv`, Model B, `odds_ratio` for 18-39 and 65+ (training and validation) |
 | `stories` (deep-dive pill and line) | `results/stories/deep_dives.csv`: training `verdict` per story, quoted as is ("holds after adjustment", "weakened after adjusting for X"); the line quotes the `adjusted` rows (Mantel–Haenszel prevalence ratio per splitting variable vs the crude 18–39 ratio). Holds after adjustment = every adjusted ratio keeps at least 67% of the crude one; weakened = below 67% but still above 1; inconclusive = an adjusted interval includes 1. "Also observed in validation" = `validation_agrees` is yes (the validation CIs stay above 1 and contain the training value) |
 | `stories` (Recommended), `candidates` | `results/stories/story_log.csv` (`risk_ratio`, `risk_ratio_valid`, `pct_points`, `verdict`); the recommended shortlist is listed in section 11.1 of `notebooks/06_age_interactions.ipynb` |
-| `selection` (Models tab) | `results/modelling/validation_metrics_three_models.csv`, `average_precision` for gradient boosting and logistic regression; the statement is decision log entry 21 as amended by entry 28 (the test split is used for logistic regression and the baseline only; gradient boosting and random forest stay on cross-validation and validation) |
+| `selection` (Models tab) | `results/modelling/validation_metrics_three_models.csv`, `average_precision` for gradient boosting and logistic regression; per-fold differences from `results/modelling/cv_training.csv`. The statement is decision log entry 21 as amended by entry 28 (the test split is used for logistic regression and the baseline only; gradient boosting and random forest stay on cross-validation and validation) |
 | `cv` (Models tab) | `results/modelling/cv_training_summary.csv`, rows with `metric` = average_precision: `mean`, `sd`, `n_folds`, `min`, `max`; the last value is the validation AP from `validation_metrics_three_models.csv` |
 | `deploy` (Models tab, "After deployment") | `docs/monitoring_plan.md`, summarised in 4 bullets |
 | `test.metrics` (Models tab, "Final test results") | `results/test/test_metrics.csv`: for AP, ROC-AUC, precision, recall, F1 and accuracy, logistic regression's `test`, `test_ci_low`, `test_ci_high`, `validation`, `cv_min`, `cv_max`, and the baseline's `test` (95% bootstrap intervals, 2,000 resamples by duplicate group) |
@@ -51,4 +51,4 @@ The Models tab shows the one-time test evaluation of logistic regression against
 
 ## Note
 
-The numbers are training and validation results. The test split is not shown yet. All findings are associations from a single survey. They do not show cause.
+Unless a panel says otherwise, the numbers are training or validation results. The one-time test results are on the Models tab (final test results) and the Stories tab (test check). All findings are associations from a single survey. They do not show cause. The full write-up is `reports/DSAI5101_Final_Report.pdf`.
